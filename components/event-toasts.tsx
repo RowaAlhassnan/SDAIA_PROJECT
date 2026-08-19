@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useGame, type GameEvent } from "./game-provider";
 
 const LIFETIME = 5200;
+/** A failed save stays until it is acknowledged. */
+const ERROR_LIFETIME = 14000;
 
 const TONE: Record<GameEvent["kind"], { ring: string; glow: string }> = {
   xp: { ring: "#f5c451", glow: "rgba(245,196,81,0.35)" },
@@ -11,13 +13,15 @@ const TONE: Record<GameEvent["kind"], { ring: string; glow: string }> = {
   badge: { ring: "#ffd76e", glow: "rgba(255,215,110,0.4)" },
   quest: { ring: "#ff7a45", glow: "rgba(255,122,69,0.35)" },
   wisdom: { ring: "#5fd6a5", glow: "rgba(95,214,165,0.35)" },
+  error: { ring: "#ff5c5c", glow: "rgba(255,92,92,0.4)" },
 };
 
 function Toast({ event }: { event: GameEvent }) {
   const { dismissEvent } = useGame();
   const tone = TONE[event.kind];
   const [paused, setPaused] = useState(false);
-  const remaining = useRef(LIFETIME);
+  const lifetime = event.kind === "error" ? ERROR_LIFETIME : LIFETIME;
+  const remaining = useRef(lifetime);
   const startedAt = useRef(Date.now());
 
   // Hovering holds the toast open — you should never lose a badge you were
@@ -62,7 +66,7 @@ function Toast({ event }: { event: GameEvent }) {
         className="absolute inset-x-0 bottom-0 h-0.5 origin-left"
         style={{
           background: tone.ring,
-          animation: `toast-countdown ${LIFETIME}ms linear forwards`,
+          animation: `toast-countdown ${lifetime}ms linear forwards`,
           animationPlayState: paused ? "paused" : "running",
         }}
         aria-hidden

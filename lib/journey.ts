@@ -1,6 +1,5 @@
 import type { Lang, Localized } from "./i18n";
 import type {
-  ArchetypeId,
   Deed,
   Hero,
   Quest,
@@ -9,58 +8,11 @@ import type {
 } from "./types";
 
 /* ------------------------------------------------------------------ */
-/*  Archetypes                                                         */
+/*  Hero identity                                                      */
 /* ------------------------------------------------------------------ */
 
-export const ARCHETYPES: Record<
-  ArchetypeId,
-  { name: Localized; blurb: Localized; icon: string; perk: Localized; accent: string }
-> = {
-  warrior: {
-    name: { en: "Warrior", ar: "المحارب" },
-    blurb: {
-      en: "You win by showing up when it hurts.",
-      ar: "تنتصر حين تحضر رغم الألم.",
-    },
-    icon: "⚔️",
-    perk: { en: "+15% XP on Ordeal deeds", ar: "+15% خبرة في مرحلة المحنة" },
-    accent: "#ff7a45",
-  },
-  sage: {
-    name: { en: "Sage", ar: "الحكيم" },
-    blurb: { en: "You win by understanding the pattern.", ar: "تنتصر حين تفهم النمط." },
-    icon: "📜",
-    perk: { en: "+50% Wisdom from stumbles", ar: "+50% حكمة من التعثّر" },
-    accent: "#a06bff",
-  },
-  ranger: {
-    name: { en: "Ranger", ar: "الجوّال" },
-    blurb: {
-      en: "You win by never breaking the trail.",
-      ar: "تنتصر حين لا تقطع الدرب أبدًا.",
-    },
-    icon: "🏹",
-    perk: { en: "Streak bonuses count double", ar: "مضاعفة مكافآت التتابع" },
-    accent: "#5fd6a5",
-  },
-  artificer: {
-    name: { en: "Artificer", ar: "الصانع" },
-    blurb: { en: "You win by building the system.", ar: "تنتصر حين تبني النظام." },
-    icon: "⚙️",
-    perk: { en: "+15% XP on Mentor deeds", ar: "+15% خبرة في مرحلة المعلّم" },
-    accent: "#f5c451",
-  },
-  bard: {
-    name: { en: "Bard", ar: "الشاعر" },
-    blurb: {
-      en: "You win by pulling others along.",
-      ar: "تنتصر حين تسحب الآخرين معك.",
-    },
-    icon: "🎻",
-    perk: { en: "+10% XP while in a Fellowship", ar: "+10% خبرة داخل الرفقة" },
-    accent: "#ff6f9c",
-  },
-};
+/** Every hero shares one accent. Rank and streak are the distinctions here. */
+export const HERO_ACCENT = "#f5c451";
 
 /* ------------------------------------------------------------------ */
 /*  Levels & titles                                                    */
@@ -133,8 +85,8 @@ export interface StageDef {
 export const STAGES: StageDef[] = [
   {
     id: "call",
-    name: { en: "The Call", ar: "النداء" },
-    subtitle: { en: "The Call to Adventure", ar: "نداء المغامرة" },
+    name: { en: "Commit", ar: "التزِم" },
+    subtitle: { en: "Answer the call", ar: "لبِّ النداء" },
     icon: "🕯️",
     weight: 1,
     color: "#f5c451",
@@ -145,8 +97,8 @@ export const STAGES: StageDef[] = [
   },
   {
     id: "trials",
-    name: { en: "The Trials", ar: "الابتلاءات" },
-    subtitle: { en: "The Road of Trials", ar: "طريق الابتلاءات" },
+    name: { en: "Practice", ar: "تدرّب" },
+    subtitle: { en: "The road of trials", ar: "طريق الابتلاءات" },
     icon: "🗺️",
     weight: 3,
     color: "#5fd6a5",
@@ -157,8 +109,8 @@ export const STAGES: StageDef[] = [
   },
   {
     id: "mentor",
-    name: { en: "The Mentor", ar: "المعلّم" },
-    subtitle: { en: "Meeting with the Mentor", ar: "لقاء المعلّم" },
+    name: { en: "Learn", ar: "تعلّم" },
+    subtitle: { en: "Meet your mentor", ar: "التقِ معلّمك" },
     icon: "🔮",
     weight: 2,
     color: "#a06bff",
@@ -169,8 +121,8 @@ export const STAGES: StageDef[] = [
   },
   {
     id: "ordeal",
-    name: { en: "The Ordeal", ar: "المحنة" },
-    subtitle: { en: "The Supreme Confrontation", ar: "المواجهة الكبرى" },
+    name: { en: "Push Through", ar: "اصمد" },
+    subtitle: { en: "The hardest part", ar: "الجزء الأصعب" },
     icon: "🐉",
     weight: 3,
     color: "#ff7a45",
@@ -181,8 +133,8 @@ export const STAGES: StageDef[] = [
   },
   {
     id: "return",
-    name: { en: "The Return", ar: "العودة" },
-    subtitle: { en: "Return with the Elixir", ar: "العودة بالإكسير" },
+    name: { en: "Finish", ar: "أتمِم" },
+    subtitle: { en: "Return with what you gained", ar: "عُد بما كسبت" },
     icon: "👑",
     weight: 1,
     color: "#ffd76e",
@@ -684,26 +636,17 @@ export const BASE_DEED_XP = 25;
 export const BASE_WISDOM_XP = 10;
 export const WISDOM_POINTS = 15;
 
-export function deedReward(
-  hero: Hero,
-  stage: StageId,
-  inFellowship: boolean
-): number {
-  let xp = BASE_DEED_XP;
+/**
+ * Every hero earns the same. The only thing that changes a payout is the
+ * streak — showing up repeatedly, which is the behaviour worth rewarding.
+ */
+export function deedReward(hero: Hero): number {
   const streakBonus = Math.min(25, Math.floor(hero.streak / 3) * 5);
-  xp += hero.archetype === "ranger" ? streakBonus * 2 : streakBonus;
-  if (hero.archetype === "warrior" && stage === "ordeal") xp = Math.round(xp * 1.15);
-  if (hero.archetype === "artificer" && stage === "mentor") xp = Math.round(xp * 1.15);
-  if (hero.archetype === "bard" && inFellowship) xp = Math.round(xp * 1.1);
-  return xp;
+  return BASE_DEED_XP + streakBonus;
 }
 
-export function wisdomReward(hero: Hero): { xp: number; wisdom: number } {
-  const mult = hero.archetype === "sage" ? 1.5 : 1;
-  return {
-    xp: BASE_WISDOM_XP,
-    wisdom: Math.round(WISDOM_POINTS * mult),
-  };
+export function wisdomReward(): { xp: number; wisdom: number } {
+  return { xp: BASE_WISDOM_XP, wisdom: WISDOM_POINTS };
 }
 
 /* ------------------------------------------------------------------ */
@@ -740,8 +683,8 @@ export const BADGES: BadgeDef[] = [
     name: { en: "Answered the Call", ar: "لبّى النداء" },
     icon: "🕯️",
     desc: {
-      en: "Clear The Call stage on any quest.",
-      ar: "أنهِ مرحلة النداء في أي رحلة.",
+      en: "Finish the Commit stage on any journey.",
+      ar: "أنهِ مرحلة الالتزام في أي رحلة.",
     },
     tier: "bronze",
     test: (c) => c.quests.some((q) => questProgress(q).stages[0].complete),
@@ -751,8 +694,8 @@ export const BADGES: BadgeDef[] = [
     name: { en: "Road Walker", ar: "سالك الطريق" },
     icon: "🗺️",
     desc: {
-      en: "Clear The Trials on any quest.",
-      ar: "أنهِ مرحلة الابتلاءات في أي رحلة.",
+      en: "Finish the Practice stage on any journey.",
+      ar: "أنهِ مرحلة التدرّب في أي رحلة.",
     },
     tier: "silver",
     test: (c) => c.quests.some((q) => questProgress(q).stages[1].complete),
@@ -762,8 +705,8 @@ export const BADGES: BadgeDef[] = [
     name: { en: "The Student's Eye", ar: "عين التلميذ" },
     icon: "🔮",
     desc: {
-      en: "Clear The Mentor stage on any quest.",
-      ar: "أنهِ مرحلة المعلّم في أي رحلة.",
+      en: "Finish the Learn stage on any journey.",
+      ar: "أنهِ مرحلة التعلّم في أي رحلة.",
     },
     tier: "silver",
     test: (c) => c.quests.some((q) => questProgress(q).stages[2].complete),
@@ -773,8 +716,8 @@ export const BADGES: BadgeDef[] = [
     name: { en: "Dragonslayer", ar: "قاتل التنين" },
     icon: "🐉",
     desc: {
-      en: "Clear The Ordeal on any quest.",
-      ar: "أنهِ مرحلة المحنة في أي رحلة.",
+      en: "Finish the Push Through stage on any journey.",
+      ar: "أنهِ مرحلة الصمود في أي رحلة.",
     },
     tier: "gold",
     test: (c) => c.quests.some((q) => questProgress(q).stages[3].complete),
@@ -926,10 +869,31 @@ export function makeId(prefix = ""): string {
   );
 }
 
+/**
+ * One deed per quest per day, by construction. Writing the same day twice
+ * overwrites the record instead of creating a second one, which is what keeps
+ * a double tap or a second device from forking the chronicle.
+ */
+export function deedId(questId: string, day: string): string {
+  return `${questId}__${day}`;
+}
+
+export const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
+
+/** Accepts what a human might paste: spaces, dashes, lower case, a whole URL. */
+export function normalizeCode(input: string): string {
+  const fromUrl = input.match(/[?&]join=([^&#\s]+)/i)?.[1] ?? input;
+  return decodeURIComponent(fromUrl).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+}
+
+export function isValidCode(input: string): boolean {
+  return CODE_RE.test(normalizeCode(input));
+}
+
 export function makeCode(): string {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let out = "";
   for (let i = 0; i < 6; i++)
-    out += alphabet[Math.floor(Math.random() * alphabet.length)];
+    out += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
   return out;
 }

@@ -1,5 +1,15 @@
-import type { Backend, HeroBundle } from "./backend";
-import type { Deed, Fellowship, FellowshipMember, Hero, Quest } from "./types";
+import type { Account, Backend, HeroBundle } from "./backend";
+import type {
+  Deed,
+  Fellowship,
+  FellowshipMember,
+  Friendship,
+  Hero,
+  ProfileCard,
+  Quest,
+} from "./types";
+import { pairId } from "./profile";
+import { localSocial } from "./local-social";
 
 /**
  * Zero-config backend. Everything lives in localStorage so the app is fully
@@ -13,6 +23,9 @@ const K = {
   quests: (uid: string) => `lq:${uid}:quests`,
   deeds: (uid: string) => `lq:${uid}:deeds`,
   fellowship: (code: string) => `lq:fellowship:${code.toUpperCase()}`,
+  profile: (code: string) => `lq:profile:${code.toUpperCase()}`,
+  profileIndex: "lq:profiles",
+  friends: (uid: string) => `lq:${uid}:friends`,
 };
 
 function read<T>(key: string, fallback: T): T {
@@ -40,7 +53,6 @@ export const COMPANIONS: FellowshipMember[] = [
     id: "npc-lyra",
     name: "Lyra",
     avatar: "🦊",
-    archetype: "ranger",
     xp: 640,
     wisdom: 45,
     streak: 9,
@@ -69,7 +81,6 @@ export const COMPANIONS: FellowshipMember[] = [
     id: "npc-kade",
     name: "Kade",
     avatar: "🐺",
-    archetype: "warrior",
     xp: 880,
     wisdom: 15,
     streak: 4,
@@ -90,7 +101,6 @@ export const COMPANIONS: FellowshipMember[] = [
     id: "npc-nour",
     name: "Nour",
     avatar: "🦉",
-    archetype: "sage",
     xp: 410,
     wisdom: 120,
     streak: 12,
@@ -119,7 +129,6 @@ export const COMPANIONS: FellowshipMember[] = [
     id: "npc-teo",
     name: "Teo",
     avatar: "🐢",
-    archetype: "artificer",
     xp: 265,
     wisdom: 30,
     streak: 3,
@@ -149,13 +158,75 @@ export const COMPANIONS: FellowshipMember[] = [
 export class LocalBackend implements Backend {
   readonly kind = "local" as const;
 
-  async signIn(): Promise<string> {
+  // Development stand-ins; see ./local-social.
+  searchProfiles = localSocial.searchProfiles;
+  listRecentProfiles = localSocial.listRecentProfiles;
+  subscribeFriends = localSocial.subscribeFriends;
+  sendFriendRequest = localSocial.sendFriendRequest;
+  subscribeRequests = localSocial.subscribeRequests;
+  acceptFriendRequest = localSocial.acceptFriendRequest;
+  declineFriendRequest = localSocial.declineFriendRequest;
+  heartbeat = localSocial.heartbeat;
+  goOffline = localSocial.goOffline;
+  subscribePresence = localSocial.subscribePresence;
+  sendLobbyMessage = localSocial.sendLobbyMessage;
+  subscribeLobby = localSocial.subscribeLobby;
+  setTyping = localSocial.setTyping;
+  subscribeTyping = localSocial.subscribeTyping;
+  sendDirect = localSocial.sendDirect;
+  subscribeThreads = localSocial.subscribeThreads;
+  subscribeDirect = localSocial.subscribeDirect;
+  markThreadRead = localSocial.markThreadRead;
+  createRoom = localSocial.createRoom;
+  getRoom = localSocial.getRoom;
+  joinRoom = localSocial.joinRoom;
+  leaveRoom = localSocial.leaveRoom;
+  subscribeRoom = localSocial.subscribeRoom;
+  postRoomEvent = localSocial.postRoomEvent;
+  subscribeRoomFeed = localSocial.subscribeRoomFeed;
+
+  /**
+   * Development only. There is no identity provider offline, so this stands in
+   * for one — it is reachable solely when NEXT_PUBLIC_ALLOW_LOCAL_DEV is set.
+   */
+  async currentUid(): Promise<string | null> {
     let uid = read<string>(K.uid, "");
     if (!uid) {
       uid = "local-" + Math.random().toString(36).slice(2, 10);
       write(K.uid, uid);
     }
     return uid;
+  }
+
+  onAccountChange(cb: (account: Account | null) => void): () => void {
+    // No identity provider offline — stand in for one so development still
+    // works. Reachable only via NEXT_PUBLIC_ALLOW_LOCAL_DEV.
+    let uid = read<string>(K.uid, "");
+    if (!uid) {
+      uid = "local-" + Math.random().toString(36).slice(2, 10);
+      write(K.uid, uid);
+    }
+    // Reported as a real account so the gate behaves exactly as it will in
+    // production; the label makes clear this is a developer session.
+    cb({
+      uid,
+      isAnonymous: false,
+      displayName: "Local development",
+      email: null,
+      emailVerified: false,
+    });
+    return () => {};
+  }
+
+  /** Other tabs write to the same localStorage, so mirror their changes. */
+  subscribeFellowship(code: string, cb: (f: Fellowship | null) => void) {
+    if (typeof window === "undefined") return () => {};
+    const key = K.fellowship(code);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === key) cb(read<Fellowship | null>(key, null));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }
 
   async signOut(): Promise<void> {
@@ -190,6 +261,85 @@ export class LocalBackend implements Backend {
     const deeds = read<Deed[]>(K.deeds(uid), []);
     deeds.push(deed);
     write(K.deeds(uid), deeds);
+  }
+
+  /* ---------------- public profiles ---------------- */
+
+  async getProfile(code: string): Promise<ProfileCard | null> {
+    return read<ProfileCard | null>(K.profile(code), null);
+  }
+
+  async getProfileByUid(uid: string): Promise<ProfileCard | null> {
+    const index = read<Record<string, string>>(K.profileIndex, {});
+    const code = index[uid];
+    return code ? this.getProfile(code) : null;
+  }
+
+  async getProfileByUsername(username: string): Promise<ProfileCard | null> {
+    const owners = read<Record<string, string>>("lq:usernames", {});
+    const uid = owners[username];
+    return uid ? this.getProfileByUid(uid) : null;
+  }
+
+  async isUsernameFree(username: string): Promise<boolean> {
+    return !(username in read<Record<string, string>>("lq:usernames", {}));
+  }
+
+  async claimUsername(username: string, uid: string, previous: string | null) {
+    const owners = read<Record<string, string>>("lq:usernames", {});
+    if (owners[username]) return false;
+    owners[username] = uid;
+    if (previous && previous !== username) delete owners[previous];
+    write("lq:usernames", owners);
+    return true;
+  }
+
+  async putProfile(card: ProfileCard): Promise<void> {
+    write(K.profile(card.code), card);
+    const index = read<Record<string, string>>(K.profileIndex, {});
+    index[card.uid] = card.code;
+    write(K.profileIndex, index);
+    // Mirrored into one bag so the local search has something to scan.
+    const all = read<Record<string, ProfileCard>>("lq:profiles:all", {});
+    all[card.uid] = card;
+    write("lq:profiles:all", all);
+  }
+
+  /* ---------------- friends ---------------- */
+
+  async listFriends(uid: string): Promise<Friendship[]> {
+    return read<Friendship[]>(K.friends(uid), []);
+  }
+
+  async addFriend(mine: ProfileCard, theirs: ProfileCard): Promise<void> {
+    const id = pairId(mine.uid, theirs.uid);
+    const list = read<Friendship[]>(K.friends(mine.uid), []).filter((f) => f.id !== id);
+    list.push({
+      id,
+      members: [mine.uid, theirs.uid].sort(),
+      createdAt: Date.now(),
+      cards: { [mine.uid]: mine, [theirs.uid]: theirs },
+    });
+    write(K.friends(mine.uid), list);
+  }
+
+  async updateFriendCard(pairId: string, card: ProfileCard): Promise<void> {
+    for (const uid of pairId.split("__")) {
+      const list = read<Friendship[]>(K.friends(uid), []);
+      const f = list.find((x) => x.id === pairId);
+      if (!f) continue;
+      f.cards = { ...f.cards, [card.uid]: card };
+      write(K.friends(uid), list);
+    }
+  }
+
+  async removeFriend(id: string): Promise<void> {
+    const uid = read<string>(K.uid, "");
+    if (!uid) return;
+    write(
+      K.friends(uid),
+      read<Friendship[]>(K.friends(uid), []).filter((f) => f.id !== id)
+    );
   }
 
   async getFellowship(code: string) {

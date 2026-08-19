@@ -7,6 +7,7 @@ import { useActiveQuests, useGame } from "@/components/game-provider";
 import { useLang } from "@/components/language-provider";
 import { Arrow, Empty, LinkButton, Panel, SectionTitle, Stat } from "@/components/ui";
 import { Reveal, Ring } from "@/components/motion";
+import { FriendRoads } from "@/components/friend-roads";
 import { levelProgress, questProgress, stageDef, today } from "@/lib/journey";
 import type { DictKey } from "@/lib/i18n";
 
@@ -141,6 +142,8 @@ export default function Dashboard() {
           </div>
         )}
       </section>
+
+      <FriendRoads limit={2} showAllLink />
 
       {fellowship && standings.length > 0 && (
         <section>

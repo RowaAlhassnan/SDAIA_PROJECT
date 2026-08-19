@@ -1,4 +1,11 @@
-import type { Deed, FellowshipMember, MemberQuest, Quest } from "./types";
+import type {
+  Deed,
+  FellowshipMember,
+  Friendship,
+  MemberQuest,
+  ProfileCard,
+  Quest,
+} from "./types";
 
 /**
  * Geometry for the journey map. Kept free of React and of the DOM so the
@@ -137,6 +144,43 @@ export interface CompanionMark {
  * have finished, so a 90-day and a 30-day version of the same goal still
  * compare honestly.
  */
+/** A friend's public card, shaped like a fellowship member for the map. */
+export function friendsAsMembers(
+  friendships: Friendship[],
+  selfUid: string
+): FellowshipMember[] {
+  const out: FellowshipMember[] = [];
+  for (const f of friendships) {
+    const otherUid = f.members.find((m) => m !== selfUid);
+    const card: ProfileCard | undefined = otherUid ? f.cards[otherUid] : undefined;
+    if (!card) continue;
+    out.push({
+      id: card.uid,
+      name: card.name,
+      avatar: card.avatar,
+      xp: card.xp,
+      wisdom: card.wisdom,
+      streak: card.streak,
+      deeds: card.deeds,
+      quests: card.quests,
+    });
+  }
+  return out;
+}
+
+/** Fellowship members and friends, with nobody counted twice. */
+export function allCompanions(
+  members: FellowshipMember[],
+  friendships: Friendship[],
+  selfUid: string
+): FellowshipMember[] {
+  const seen = new Map<string, FellowshipMember>();
+  for (const m of [...members, ...friendsAsMembers(friendships, selfUid)]) {
+    if (!seen.has(m.id)) seen.set(m.id, m);
+  }
+  return [...seen.values()];
+}
+
 export function matchCompanions(
   members: FellowshipMember[],
   selfId: string,

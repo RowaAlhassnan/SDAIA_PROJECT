@@ -3,11 +3,11 @@
 import { useMemo, useState } from "react";
 import { useGame } from "@/components/game-provider";
 import { useLang } from "@/components/language-provider";
-import { Button, Empty, Panel, SectionTitle, Stat } from "@/components/ui";
+import { Button, Empty, LinkButton, Panel, SectionTitle, Stat } from "@/components/ui";
 import { Reveal, Ring, haptic } from "@/components/motion";
 import {
-  ARCHETYPES,
   BADGES,
+  HERO_ACCENT,
   TIER_COLORS,
   TITLES,
   levelProgress,
@@ -24,11 +24,16 @@ const TIER_KEY: Record<string, DictKey> = {
 };
 
 export default function HallPage() {
-  const { hero, deeds, quests, resetEverything, backendKind } = useGame();
+  const {
+    hero, deeds, quests, resetEverything, backendKind, account, online,
+    signOut, sendVerification, deleteAccount,
+  } = useGame();
   const { t, tl } = useLang();
   const [confirming, setConfirming] = useState(false);
   const [tier, setTier] = useState<"all" | "earned" | keyof typeof TIER_KEY>("all");
   const [nudged, setNudged] = useState<string | null>(null);
+  const [verifySent, setVerifySent] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const lessons = useMemo(
     () => deeds.filter((d) => d.outcome === "wisdom").sort((a, b) => b.at - a.at),
@@ -37,16 +42,15 @@ export default function HallPage() {
 
   if (!hero) return null;
   const prog = levelProgress(hero.xp);
-  const arch = ARCHETYPES[hero.archetype];
   const earned = new Set(hero.badges);
 
   return (
     <div className="flex flex-col gap-8">
       <section className="panel flex flex-col items-center gap-3 p-6 text-center sm:flex-row sm:text-start">
-        <Ring pct={prog.pct} size={90} stroke={5} color={arch.accent}>
+        <Ring pct={prog.pct} size={90} stroke={5} color={HERO_ACCENT}>
           <span
             className="grid size-[68px] place-items-center rounded-2xl border text-4xl"
-            style={{ borderColor: `${arch.accent}66`, background: `${arch.accent}18` }}
+            style={{ borderColor: `${HERO_ACCENT}66`, background: `${HERO_ACCENT}18` }}
           >
             {hero.avatar}
           </span>
@@ -54,9 +58,6 @@ export default function HallPage() {
         <div className="min-w-0 flex-1">
           <h1 className="display text-2xl font-black">{hero.name}</h1>
           <p className="gold-text display text-sm font-bold">{tl(prog.title)}</p>
-          <p className="mt-1 text-xs text-muted">
-            {arch.icon} {tl(arch.name)} · {tl(arch.perk)}
-          </p>
           <p className="mt-2 text-xs text-muted">
             {t("hall.xpTotal", { n: hero.xp })}{" "}
             {!prog.isMax &&
@@ -242,6 +243,110 @@ export default function HallPage() {
               );
             })}
           </ul>
+        </Panel>
+      </section>
+
+      <section>
+        <SectionTitle eyebrow={t("acct.title")} title={
+          account && !account.isAnonymous
+            ? t("acct.signedInAs", { who: account.displayName ?? account.email ?? "—" })
+            : t("acct.anonymous")
+        } />
+        <Panel interactive={false} className="!p-4">
+          <p className="flex items-center gap-2 text-xs text-muted">
+            <span
+              className="inline-block size-2 rounded-full"
+              style={{
+                background: !online
+                  ? "var(--color-ember)"
+                  : backendKind === "firebase"
+                    ? "var(--color-sage)"
+                    : "var(--color-muted)",
+              }}
+              aria-hidden
+            />
+            {!online
+              ? t("acct.offline")
+              : backendKind === "firebase"
+                ? t("acct.syncing")
+                : t("hall.saveLocal")}
+          </p>
+
+          {backendKind === "firebase" && account?.isAnonymous && (
+            <>
+              <p className="mt-3 text-sm text-muted">{t("acct.anonymousBody")}</p>
+              <LinkButton href="/auth?mode=up" className="mt-3">
+                {t("auth.tabUp")}
+              </LinkButton>
+            </>
+          )}
+
+          {backendKind === "firebase" && account && !account.isAnonymous && (
+            <>
+              {account.email && !account.emailVerified && (
+                <div className="mt-3 rounded-lg border border-gold/30 bg-gold/[0.07] p-3">
+                  <p className="display text-xs font-bold text-gold">
+                    {t("auth.verifyTitle")}
+                  </p>
+                  <p className="mt-1 text-xs text-muted">
+                    {t("auth.verifyBody", { email: account.email })}
+                  </p>
+                  <Button
+                    tone="ghost"
+                    className="mt-2 !py-1.5 !text-xs"
+                    disabled={verifySent}
+                    onClick={async () => {
+                      await sendVerification();
+                      setVerifySent(true);
+                    }}
+                  >
+                    {verifySent ? t("auth.verifySent") : t("auth.verifyResend")}
+                  </Button>
+                </div>
+              )}
+              {account.emailVerified && (
+                <p className="mt-2 text-xs text-sage">✓ {t("auth.verified")}</p>
+              )}
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button tone="ghost" className="!text-xs" onClick={() => signOut()}>
+                  {t("acct.signOut")}
+                </Button>
+                {!deleting ? (
+                  <Button
+                    tone="ghost"
+                    className="!text-xs !text-ember"
+                    onClick={() => setDeleting(true)}
+                  >
+                    {t("auth.deleteTitle")}
+                  </Button>
+                ) : null}
+              </div>
+
+              {deleting && (
+                <div className="mt-3 rounded-lg border border-ember/40 bg-ember/[0.07] p-3">
+                  <p className="text-xs text-ember">{t("auth.deleteBody")}</p>
+                  <p className="mt-1 text-[11px] text-muted">{t("auth.errReauth")}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button
+                      tone="ember"
+                      className="!text-xs"
+                      onClick={() => deleteAccount()}
+                    >
+                      {t("auth.deleteConfirm")}
+                    </Button>
+                    <Button
+                      tone="ghost"
+                      className="!text-xs"
+                      onClick={() => setDeleting(false)}
+                    >
+                      {t("auth.deleteCancel")}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </Panel>
       </section>
 

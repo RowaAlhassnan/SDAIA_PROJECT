@@ -8,6 +8,7 @@ import { haptic } from "./motion";
 import { questProgress, stageDef } from "@/lib/journey";
 import {
   VIEWBOX as VB,
+  allCompanions,
   companionOffset,
   lessonOffset,
   matchCompanions,
@@ -30,7 +31,7 @@ type Selection =
   | null;
 
 export function JourneyMap({ quest }: { quest: Quest }) {
-  const { deeds, hero, fellowship } = useGame();
+  const { deeds, hero, fellowship, friends } = useGame();
   const { t, tl, isRtl } = useLang();
   const [selected, setSelected] = useState<Selection>(null);
 
@@ -66,9 +67,14 @@ export function JourneyMap({ quest }: { quest: Quest }) {
 
   // Companions from your fellowship who are walking this same road.
   const companions = useMemo(() => {
-    if (!fellowship || !hero) return [];
-    return matchCompanions(Object.values(fellowship.members), hero.id, quest);
-  }, [fellowship, hero, quest]);
+    if (!hero) return [];
+    const everyone = allCompanions(
+      fellowship ? Object.values(fellowship.members) : [],
+      friends,
+      hero.id
+    );
+    return matchCompanions(everyone, hero.id, quest);
+  }, [fellowship, friends, hero, quest]);
 
   const heroPoint = roadPoint(walkedT, isRtl);
   const startPoint = roadPoint(0, isRtl);

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { useGame } from "@/components/game-provider";
 import { useLang } from "@/components/language-provider";
-import { Button, Field, Panel, SectionTitle, inputClass } from "@/components/ui";
-import { ARCHETYPES, levelProgress } from "@/lib/journey";
+import { Button, Field, Panel, SectionTitle, inputClass, inputErrorClass } from "@/components/ui";
+import { HERO_ACCENT, isValidCode, levelProgress, normalizeCode } from "@/lib/journey";
 import type { DictKey } from "@/lib/i18n";
 
 const CROWNS: {
@@ -18,7 +19,7 @@ const CROWNS: {
   { key: "wisdom", icon: "📖", label: "fel.crownWisdom", note: "fel.crownWisdomNote" },
 ];
 
-export default function FellowshipPage() {
+function FellowshipInner() {
   const {
     hero,
     fellowship,
@@ -30,8 +31,10 @@ export default function FellowshipPage() {
   } = useGame();
   const { t, tl } = useLang();
 
+  const params = useSearchParams();
+  const invited = normalizeCode(params.get("join") ?? "");
   const [tab, setTab] = useState<"join" | "found">("join");
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(invited);
   const [name, setName] = useState("");
   const [motto, setMotto] = useState("");
   const [error, setError] = useState("");
@@ -45,6 +48,10 @@ export default function FellowshipPage() {
   if (!hero) return null;
 
   async function handleJoin() {
+    if (!isValidCode(code)) {
+      setError(t("fel.codeInvalid"));
+      return;
+    }
     setBusy(true);
     setError("");
     const ok = await joinFellowship(code);
@@ -89,18 +96,31 @@ export default function FellowshipPage() {
 
         {tab === "join" ? (
           <Panel interactive={false} className="flex flex-col gap-4">
-            <Field label={t("fel.codeLabel")} hint={t("fel.codeHint")}>
+            {invited && (
+              <p className="rounded-lg border border-gold/30 bg-gold/[0.07] px-3 py-2 text-xs text-gold/90">
+                {t("fel.joinPrefilled")}
+              </p>
+            )}
+            <Field
+              label={t("fel.codeLabel")}
+              hint={t("fel.codeHint")}
+              error={error || null}
+              ok={isValidCode(code)}
+            >
               <input
-                className={`${inputClass} latin font-mono text-lg tracking-[0.3em] uppercase`}
+                className={`${error ? inputErrorClass : inputClass} latin font-mono text-lg tracking-[0.3em] uppercase`}
                 dir="ltr"
                 value={code}
                 maxLength={6}
+                aria-invalid={Boolean(error)}
                 placeholder="XXXXXX"
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  setCode(normalizeCode(e.target.value));
+                  if (error) setError("");
+                }}
               />
             </Field>
-            {error && <p className="text-sm text-ember">{error}</p>}
-            <Button disabled={busy || code.length < 6} onClick={handleJoin}>
+            <Button disabled={busy} onClick={handleJoin}>
               {t("fel.join")}
             </Button>
           </Panel>
@@ -166,6 +186,27 @@ export default function FellowshipPage() {
           >
             {fellowship.code}
           </button>
+          <Button
+            tone="ghost"
+            className="!py-2 !text-xs"
+            onClick={async () => {
+              const url = `${window.location.origin}/fellowship?join=${fellowship.code}`;
+              const text = t("fel.inviteText", { code: fellowship.code });
+              if (navigator.share) {
+                try {
+                  await navigator.share({ title: t("app.name"), text, url });
+                  return;
+                } catch {
+                  // dismissed — fall through to copying
+                }
+              }
+              await navigator.clipboard?.writeText(`${text}\n${url}`);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1800);
+            }}
+          >
+            🔗 {t("fel.invite")}
+          </Button>
           <span className="text-xs text-muted">
             {copied ? t("fel.copied") : t("fel.copyHint")}
           </span>
@@ -207,7 +248,6 @@ export default function FellowshipPage() {
           <ul className="divide-y divide-edge/60">
             {members.map((m, i) => {
               const prog = levelProgress(m.xp);
-              const arch = ARCHETYPES[m.archetype];
               const you = m.id === hero.id;
               return (
                 <li
@@ -226,8 +266,8 @@ export default function FellowshipPage() {
                   <span
                     className="grid size-10 shrink-0 place-items-center rounded-xl border text-xl"
                     style={{
-                      borderColor: `${arch.accent}55`,
-                      background: `${arch.accent}15`,
+                      borderColor: `${HERO_ACCENT}55`,
+                      background: `${HERO_ACCENT}15`,
                     }}
                     aria-hidden
                   >
@@ -244,8 +284,7 @@ export default function FellowshipPage() {
                       )}
                     </p>
                     <p className="truncate text-[11px] text-muted">
-                      {t("shell.level", { n: prog.level, title: tl(prog.title) })} ·{" "}
-                      {arch.icon} {tl(arch.name)}
+                      {t("shell.level", { n: prog.level, title: tl(prog.title) })}
                     </p>
                   </div>
                   <div className="shrink-0 text-end">
@@ -269,5 +308,13 @@ export default function FellowshipPage() {
         </Button>
       </section>
     </div>
+  );
+}
+
+export default function FellowshipPage() {
+  return (
+    <Suspense fallback={null}>
+      <FellowshipInner />
+    </Suspense>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useGame } from "./game-provider";
 import { LanguageToggle, useLang } from "./language-provider";
-import { ARCHETYPES, levelProgress } from "@/lib/journey";
+import { AccountMenu } from "./account-menu";
+import { levelProgress } from "@/lib/journey";
 import { Bar } from "./ui";
 import { CountUp } from "./motion";
 import type { DictKey } from "@/lib/i18n";
@@ -13,7 +14,9 @@ import type { DictKey } from "@/lib/i18n";
 const NAV: { href: string; key: DictKey; icon: string }[] = [
   { href: "/dashboard", key: "nav.today", icon: "🕯️" },
   { href: "/quests", key: "nav.quests", icon: "🗺️" },
-  { href: "/fellowship", key: "nav.fellowship", icon: "🤝" },
+  { href: "/friends", key: "nav.friends", icon: "🤝" },
+  { href: "/lobby", key: "nav.lobby", icon: "💬" },
+  { href: "/messages", key: "nav.messages", icon: "✉️" },
   { href: "/hall", key: "nav.hall", icon: "🏆" },
 ];
 
@@ -36,15 +39,10 @@ function StreakFlame({ streak }: { streak: number }) {
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { ready, hero, backendKind } = useGame();
-  const { t, tl } = useLang();
+  const { ready, hero, backendKind, online } = useGame();
+  const { t } = useLang();
   const pathname = usePathname();
-  const router = useRouter();
   const [compact, setCompact] = useState(false);
-
-  useEffect(() => {
-    if (ready && !hero) router.replace("/create");
-  }, [ready, hero, router]);
 
   // The header condenses once you start scrolling, giving the content room.
   useEffect(() => {
@@ -54,7 +52,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  if (!ready) {
+  // Auth is handled by <AuthGate>. A signed-in account without a hero is
+  // mid-forge — the provider is creating one, so wait rather than redirect.
+  if (!ready || !hero) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="flex flex-col items-center gap-4">
@@ -70,10 +70,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!hero) return null;
-
   const prog = levelProgress(hero.xp);
-  const arch = ARCHETYPES[hero.archetype];
 
   return (
     <div className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-28 sm:pb-10">
@@ -83,33 +80,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         }`}
       >
         <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="group flex items-center gap-3">
-            <span
-              className="grid shrink-0 place-items-center rounded-xl border transition-all duration-300 group-hover:scale-110 group-hover:rotate-3"
-              style={{
-                borderColor: `${arch.accent}66`,
-                background: `${arch.accent}18`,
-                width: compact ? 34 : 44,
-                height: compact ? 34 : 44,
-                fontSize: compact ? 18 : 24,
-                boxShadow: `0 0 22px -10px ${arch.accent}`,
-              }}
-            >
-              {hero.avatar}
-            </span>
-            <span className="min-w-0">
-              <span className="display block truncate text-sm font-bold text-parchment transition-colors group-hover:text-gold">
-                {hero.name}
-              </span>
-              <span
-                className={`block truncate text-[11px] text-muted transition-all duration-300 ${
-                  compact ? "h-0 opacity-0" : "h-4 opacity-100"
-                }`}
-              >
-                {t("shell.level", { n: prog.level, title: tl(prog.title) })}
-              </span>
-            </span>
-          </Link>
+          <AccountMenu compact={compact} />
 
           <div className="ms-auto hidden min-w-[190px] flex-col gap-1 sm:flex">
             <div className="flex justify-between text-[10px] uppercase tracking-widest text-muted">
@@ -136,7 +107,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </span>
             </span>
             <span
-              className="rounded-lg border border-edge bg-black/30 px-2.5 py-1.5 transition-colors hover:border-sage/50"
+              className="rounded-lg border border-edge bg-black/30 px-2.5 py-1.5 transition-colors hover:border-sage/50 max-[400px]:hidden"
               title={t("shell.wisdomTip")}
             >
               📖{" "}
@@ -150,6 +121,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
         <div className="mt-2.5 sm:hidden">
           <Bar pct={prog.pct} height={6} />
+          {!online && (
+            <p className="mt-1.5 text-[10px] text-ember">{t("acct.offline")}</p>
+          )}
         </div>
 
         <nav className="mt-3 hidden gap-1 sm:flex">
@@ -180,7 +154,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
             );
           })}
           <span className="ms-auto self-center text-[10px] uppercase tracking-widest text-muted/60">
-            {backendKind === "firebase" ? t("shell.firebase") : t("shell.local")}
+            {!online
+              ? t("acct.offline")
+              : backendKind === "firebase"
+                ? t("shell.firebase")
+                : t("shell.local")}
           </span>
         </nav>
       </header>

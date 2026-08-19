@@ -9,11 +9,12 @@ import {
   useRef,
   useState,
 } from "react";
-import type { Backend } from "@/lib/backend";
+import type { Account, Backend } from "@/lib/backend";
 import { useLang } from "./language-provider";
 import {
   BADGES,
   dayBefore,
+  deedId,
   deedReward,
   evaluateBadges,
   levelFromXp,
@@ -24,27 +25,34 @@ import {
   today,
   wisdomReward,
 } from "@/lib/journey";
-import { getBackend, isFirebaseEnabled } from "@/lib/store";
+import { authAvailable, getBackend, isFirebaseEnabled } from "@/lib/store";
+import { authErrorKey, errorCodeOf } from "@/lib/auth";
 import type {
-  ArchetypeId,
   Deed,
   Fellowship,
   FellowshipMember,
+  Friendship,
   Hero,
   MemberQuest,
+  ProfileCard,
   Quest,
   QuestCategory,
   StageId,
 } from "@/lib/types";
+import { MAX_TAGLINE, buildProfileCard } from "@/lib/profile";
+import { classifyHandle, normalizeUsername } from "@/lib/username";
 
 /** How many of a hero's quests travel with them into the fellowship doc. */
 const SHARED_QUEST_LIMIT = 6;
+
+/** Picked at random when a hero is forged; changed any time in the profile. */
+const STARTER_SIGILS = ["🦊", "🐺", "🦉", "🐉", "🦁", "🐢", "🦅", "🦌", "🐻", "🕊️"];
 
 export const QUEST_COMPLETE_BONUS = 250;
 
 export interface GameEvent {
   id: string;
-  kind: "xp" | "level" | "badge" | "quest" | "wisdom";
+  kind: "xp" | "level" | "badge" | "quest" | "wisdom" | "error";
   title: string;
   detail: string;
   icon: string;
@@ -55,14 +63,25 @@ export interface GameEvent {
 interface GameContextValue {
   ready: boolean;
   uid: string | null;
+  account: Account | null;
+  online: boolean;
   backendKind: Backend["kind"] | null;
   hero: Hero | null;
   quests: Quest[];
   deeds: Deed[];
   fellowship: Fellowship | null;
+  profile: ProfileCard | null;
+  friends: Friendship[];
   events: GameEvent[];
   dismissEvent: (id: string) => void;
-  createHero: (name: string, avatar: string, archetype: ArchetypeId) => Promise<void>;
+  createHero: (name: string, avatar: string, username?: string) => Promise<void>;
+  claimUsername: (username: string) => Promise<boolean>;
+  /**
+   * Three-way on purpose. A failed lookup must never be reported as "taken" —
+   * that turns an outage into a wall of false rejections.
+   */
+  usernameStatus: (username: string) => Promise<"free" | "taken" | "unknown">;
+  findByHandle: (handle: string) => Promise<ProfileCard | null>;
   addQuest: (input: {
     title: string;
     why: string;
@@ -81,7 +100,30 @@ interface GameContextValue {
   joinFellowship: (code: string) => Promise<boolean>;
   leaveFellowship: () => Promise<void>;
   refreshFellowship: () => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
+  updateProfile: (patch: {
+    name?: string;
+    avatar?: string;
+    tagline?: string;
+  }) => Promise<void>;
+  refreshFriends: () => Promise<void>;
+  addFriendByCode: (code: string) => Promise<"ok" | "notfound" | "self" | "already">;
+  removeFriend: (pairId: string) => Promise<void>;
+  lookupProfile: (code: string) => Promise<ProfileCard | null>;
+  signUpWithEmail: (
+    email: string,
+    password: string,
+    name: string,
+    username?: string
+  ) => Promise<boolean>;
+  /** Carried from sign-up to hero creation, so it is asked for exactly once. */
+  pendingIdentity: { name: string; username: string | null } | null;
+  signInWithEmail: (email: string, password: string) => Promise<boolean>;
+  sendPasswordReset: (email: string) => Promise<void>;
+  sendVerification: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
+  authError: string | null;
+  clearAuthError: () => void;
+  signOut: () => Promise<void>;
   resetEverything: () => Promise<void>;
 }
 
@@ -103,6 +145,15 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [deeds, setDeeds] = useState<Deed[]>([]);
   const [fellowship, setFellowship] = useState<Fellowship | null>(null);
   const [events, setEvents] = useState<GameEvent[]>([]);
+  const [profile, setProfile] = useState<ProfileCard | null>(null);
+  const [friends, setFriends] = useState<Friendship[]>([]);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [online, setOnline] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [pendingIdentity, setPendingIdentity] = useState<
+    { name: string; username: string | null } | null
+  >(null);
+  const createHeroRef = useRef<GameContextValue["createHero"] | null>(null);
 
   const push = useCallback((e: Omit<GameEvent, "id">) => {
     setEvents((prev) => [...prev, { ...e, id: makeId("e") }]);
@@ -112,37 +163,101 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setEvents((prev) => prev.filter((e) => e.id !== id));
   }, []);
 
+  /** Never swallow a failed write — the hero needs to know it did not land. */
+  const reportError = useCallback(
+    (err: unknown, title: string, detail: string) => {
+      console.error(title, err);
+      push({ kind: "error", icon: "⚠️", title, detail });
+    },
+    [push]
+  );
+
   /* ---------------------------------------------------------------- */
   /*  Boot                                                            */
   /* ---------------------------------------------------------------- */
 
   useEffect(() => {
     let cancelled = false;
+    let stopAccount: (() => void) | undefined;
+
+    // Nothing can sign in, so nothing should appear signed in.
+    if (!authAvailable) {
+      setReady(true);
+      return;
+    }
+
     (async () => {
       const backend = await getBackend();
       backendRef.current = backend;
-      try {
-        const id = await backend.signIn();
-        const bundle = await backend.load(id);
+
+      // The account is the source of truth. No account means no chronicle —
+      // there is no anonymous session to fall back on.
+      stopAccount = backend.onAccountChange(async (next) => {
         if (cancelled) return;
-        setUid(id);
-        setHero(bundle.hero);
-        setQuests(bundle.quests);
-        setDeeds(bundle.deeds);
-        if (bundle.hero?.fellowshipCode) {
-          const f = await backend.getFellowship(bundle.hero.fellowshipCode);
-          if (!cancelled) setFellowship(f);
+        setAccount(next);
+
+        if (!next) {
+          setUid(null);
+          setHero(null);
+          setQuests([]);
+          setDeeds([]);
+          setFellowship(null);
+          setReady(true);
+          return;
         }
-      } catch (err) {
-        console.error("Failed to open the chronicle:", err);
-      } finally {
-        if (!cancelled) setReady(true);
-      }
+
+        try {
+          const bundle = await backend.load(next.uid);
+          if (cancelled) return;
+          setUid(next.uid);
+          setHero(bundle.hero);
+          setQuests(bundle.quests);
+          setDeeds(bundle.deeds);
+          if (bundle.hero?.fellowshipCode) {
+            const f = await backend.getFellowship(bundle.hero.fellowshipCode);
+            if (!cancelled) setFellowship(f);
+          }
+        } catch (err) {
+          console.error("Failed to open the chronicle:", err);
+        } finally {
+          if (!cancelled) setReady(true);
+        }
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+      stopAccount?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    sync();
+    window.addEventListener("online", sync);
+    window.addEventListener("offline", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      window.removeEventListener("offline", sync);
+    };
+  }, []);
+
+  // Live fellowship: companions move on the map as they walk, without a reload.
+  useEffect(() => {
+    const code = hero?.fellowshipCode;
+    if (!code) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    (async () => {
+      const backend = await getBackend();
+      if (cancelled) return;
+      stop = backend.subscribeFellowship(code, setFellowship);
     })();
     return () => {
       cancelled = true;
+      stop?.();
     };
-  }, []);
+  }, [hero?.fellowshipCode]);
 
   /* ---------------------------------------------------------------- */
   /*  Helpers                                                         */
@@ -153,7 +268,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       id: h.id,
       name: h.name,
       avatar: h.avatar,
-      archetype: h.archetype,
       xp: h.xp,
       wisdom: h.wisdom,
       streak: h.streak,
@@ -180,14 +294,18 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       setHero(next);
       const backend = backendRef.current;
       if (!backend || !uid) return;
-      await backend.putHero(uid, next);
+      try {
+        await backend.putHero(uid, next);
+      } catch (err) {
+        reportError(err, t("err.title"), t("err.save"));
+      }
       if (next.fellowshipCode) {
         await backend
           .upsertMember(next.fellowshipCode, memberSnapshot(next, allDeeds, allQuests))
           .catch(() => {});
       }
     },
-    [uid, memberSnapshot]
+    [uid, memberSnapshot, reportError, t]
   );
 
   /** Applies XP, streak movement, level-up and badge checks in one place. */
@@ -256,8 +374,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       setQuests(nextQuests);
       await persistHero(nextHero, nextDeeds, nextQuests);
       if (backend && uid) {
-        await backend.putDeed(uid, deed);
-        await backend.putQuest(uid, nextQuest);
+        try {
+          await backend.putDeed(uid, deed);
+          await backend.putQuest(uid, nextQuest);
+        } catch (err) {
+          reportError(err, t("err.title"), t("err.save"));
+        }
       }
 
       if (keepStreakOnly) {
@@ -312,7 +434,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           });
       });
     },
-    [hero, deeds, quests, persistHero, push, uid, t, tl]
+    [hero, deeds, quests, persistHero, push, uid, t, tl, reportError]
   );
 
   /**
@@ -342,19 +464,95 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     });
   }, [hero, quests, deeds, persistHero, push, t, tl]);
 
+  /**
+   * A signed-in account with no hero gets one straight away. There is no
+   * character-creation step: the name and handle come from sign-up, and the
+   * sigil is picked for you and changed later in the profile.
+   */
+  const forging = useRef(false);
+  useEffect(() => {
+    if (!ready || !uid || hero || !account || forging.current) return;
+    forging.current = true;
+    const name = pendingIdentity?.name || account.displayName || "Nameless One";
+    const sigil = STARTER_SIGILS[Math.floor(Math.random() * STARTER_SIGILS.length)];
+    createHeroRef.current?.(name, sigil, pendingIdentity?.username ?? undefined);
+  }, [ready, uid, hero, account, pendingIdentity]);
+
+  /**
+   * Keeps the public card in step with the chronicle. Only ever writes the
+   * hero's own profile, and only when something on the card actually changed.
+   */
+  useEffect(() => {
+    const backend = backendRef.current;
+    if (!backend || !hero || !uid) return;
+    const code = hero.profileCode;
+    if (!code) {
+      persistHero({ ...hero, profileCode: makeCode() }, deeds, quests);
+      return;
+    }
+
+    const next = buildProfileCard(hero, quests, deeds.length, code, Date.now());
+    const same =
+      profile &&
+      profile.name === next.name &&
+      profile.avatar === next.avatar &&
+      profile.tagline === next.tagline &&
+      profile.xp === next.xp &&
+      profile.streak === next.streak &&
+      profile.deeds === next.deeds &&
+      profile.badges === next.badges &&
+      JSON.stringify(profile.quests) === JSON.stringify(next.quests);
+    if (same) return;
+
+    setProfile(next);
+    backend.putProfile(next).catch(() => {});
+    // Push the same card into every friendship. Without this, the copy taken
+    // when the friendship was accepted would never change, and a friend would
+    // sit frozen on your journey map at the progress they had that day.
+    friends.forEach((f) => {
+      backend.updateFriendCard(f.id, next).catch(() => {});
+    });
+  }, [hero, quests, deeds, uid, profile, persistHero, friends]);
+
+  const refreshFriends = useCallback(async () => {
+    const backend = backendRef.current;
+    if (!backend || !uid) return;
+    try {
+      setFriends(await backend.listFriends(uid));
+    } catch (err) {
+      console.error("Could not load friends:", err);
+    }
+  }, [uid]);
+
+  // Friendships stream, so a friend's progress moves without a reload.
+  useEffect(() => {
+    if (!uid) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    (async () => {
+      const backend = await getBackend();
+      if (cancelled) return;
+      stop = backend.subscribeFriends(uid, setFriends);
+    })();
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [uid]);
+
   /* ---------------------------------------------------------------- */
   /*  Actions                                                         */
   /* ---------------------------------------------------------------- */
 
   const createHero = useCallback(
-    async (name: string, avatar: string, archetype: ArchetypeId) => {
+    async (name: string, avatar: string, username?: string) => {
       const backend = backendRef.current;
-      const id = uid ?? (await backend!.signIn());
+      const id = uid ?? (await backend?.currentUid());
+      if (!id) return; // no account, no chronicle
       const newHero: Hero = {
         id,
         name: name.trim() || "Nameless One",
         avatar,
-        archetype,
         xp: 0,
         wisdom: 0,
         createdAt: Date.now(),
@@ -365,10 +563,27 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         lastTriumphDay: null,
         badges: [],
         fellowshipCode: null,
+        // The friend code doubles as the public profile's document id.
+        profileCode: makeCode(),
+        username: username ? normalizeUsername(username) : null,
+        tagline: "",
       };
       setUid(id);
       setHero(newHero);
       await backend?.putHero(id, newHero);
+      // Sign-up already claimed it; claiming again would fail (the document
+      // exists) and wrongly strip a name this hero rightfully owns.
+      const alreadyClaimed = pendingIdentity?.username === newHero.username;
+      if (newHero.username && !alreadyClaimed) {
+        // A lost race here leaves the hero without a handle, not without a
+        // hero — they can claim another from their profile.
+        const won = await backend?.claimUsername(newHero.username, id, null);
+        if (!won) {
+          const stripped = { ...newHero, username: null };
+          setHero(stripped);
+          await backend?.putHero(id, stripped);
+        }
+      }
       push({
         kind: "level",
         icon: "🕯️",
@@ -379,8 +594,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         }),
       });
     },
-    [uid, push, t, tl]
+    [uid, push, t, tl, pendingIdentity]
   );
+
+  createHeroRef.current = createHero;
 
   const addQuest = useCallback(
     async (input: {
@@ -421,11 +638,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     async (questId: string, text: string, stage: StageId) => {
       const quest = quests.find((q) => q.id === questId);
       if (!quest || !hero) return;
-      const xp = deedReward(hero, stage, Boolean(hero.fellowshipCode));
+      const xp = deedReward(hero);
+      const day = today();
       const deed: Deed = {
-        id: makeId("d"),
+        id: deedId(questId, day),
         questId,
-        day: today(),
+        day,
         text,
         stage,
         outcome: "triumph",
@@ -441,11 +659,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     async (questId: string, text: string, stage: StageId, lesson: string) => {
       const quest = quests.find((q) => q.id === questId);
       if (!quest || !hero) return;
-      const gain = wisdomReward(hero);
+      const gain = wisdomReward();
+      const day = today();
       const deed: Deed = {
-        id: makeId("d"),
+        id: deedId(questId, day),
         questId,
-        day: today(),
+        day,
         text,
         stage,
         outcome: "wisdom",
@@ -530,15 +749,211 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setFellowship(f);
   }, [hero]);
 
-  const signInWithGoogle = useCallback(async () => {
+  const updateProfile = useCallback(
+    async (patch: {
+      name?: string;
+      avatar?: string;
+      tagline?: string;
+    }) => {
+      if (!hero) return;
+      const next: Hero = {
+        ...hero,
+        name: patch.name?.trim() || hero.name,
+        avatar: patch.avatar || hero.avatar,
+        tagline:
+          patch.tagline !== undefined
+            ? patch.tagline.slice(0, MAX_TAGLINE)
+            : hero.tagline,
+        // A hero created before profiles existed gets a code on first edit.
+        profileCode: hero.profileCode ?? makeCode(),
+      };
+      await persistHero(next, deeds, quests);
+    },
+    [hero, deeds, quests, persistHero]
+  );
+
+  const usernameStatus = useCallback(
+    async (username: string): Promise<"free" | "taken" | "unknown"> => {
+      const backend = backendRef.current;
+      if (!backend) return "unknown";
+      try {
+        return (await backend.isUsernameFree(normalizeUsername(username)))
+          ? "free"
+          : "taken";
+      } catch (err) {
+        console.error("username lookup failed:", err);
+        return "unknown";
+      }
+    },
+    []
+  );
+
+  const claimUsername = useCallback(
+    async (username: string) => {
+      const backend = backendRef.current;
+      if (!backend || !hero || !uid) return false;
+      const next = normalizeUsername(username);
+      const won = await backend.claimUsername(next, uid, hero.username ?? null);
+      if (won) await persistHero({ ...hero, username: next }, deeds, quests);
+      return won;
+    },
+    [hero, uid, deeds, quests, persistHero]
+  );
+
+  /** Resolves either form of identity: @username or a friend code. */
+  const findByHandle = useCallback(async (handle: string) => {
     const backend = backendRef.current;
-    if (!backend?.signInWithGoogle) return;
-    const id = await backend.signInWithGoogle();
-    const bundle = await backend.load(id);
+    if (!backend) return null;
+    const kind = classifyHandle(handle);
+    if (kind === "username") {
+      return backend.getProfileByUsername(normalizeUsername(handle)).catch(() => null);
+    }
+    if (kind === "code") {
+      return backend
+        .getProfile(handle.trim().toUpperCase().replace(/[^A-Z0-9]/g, ""))
+        .catch(() => null);
+    }
+    return null;
+  }, []);
+
+  const lookupProfile = useCallback(async (code: string) => {
+    const backend = backendRef.current;
+    if (!backend) return null;
+    return backend.getProfile(code.trim().toUpperCase()).catch(() => null);
+  }, []);
+
+  const addFriendByCode = useCallback(
+    async (code: string): Promise<"ok" | "notfound" | "self" | "already"> => {
+      const backend = backendRef.current;
+      if (!backend || !hero || !uid) return "notfound";
+
+      const theirs = await findByHandle(code);
+      if (!theirs) return "notfound";
+      if (theirs.uid === uid) return "self";
+      if (friends.some((f) => f.members.includes(theirs.uid))) return "already";
+
+      const mine =
+        profile ??
+        buildProfileCard(hero, quests, deeds.length, hero.profileCode ?? makeCode(), Date.now());
+
+      await backend.addFriend(mine, theirs);
+      await refreshFriends();
+      push({
+        kind: "badge",
+        icon: "🤝",
+        title: t("friends.addedTitle", { name: theirs.name }),
+        detail: t("friends.addedBody"),
+      });
+      return "ok";
+    },
+    [hero, uid, friends, profile, quests, deeds.length, refreshFriends, push, t, findByHandle]
+  );
+
+  const removeFriend = useCallback(
+    async (id: string) => {
+      await backendRef.current?.removeFriend(id).catch(() => {});
+      setFriends((prev) => prev.filter((f) => f.id !== id));
+    },
+    []
+  );
+
+  const clearAuthError = useCallback(() => setAuthError(null), []);
+
+  /** Loads the chronicle a freshly-authenticated uid owns. Linking keeps the
+   *  same uid, so an in-memory hero simply stays put. */
+  const adoptSession = useCallback(async (id: string) => {
+    const backend = backendRef.current;
+    if (!backend) return;
     setUid(id);
-    setHero(bundle.hero);
-    setQuests(bundle.quests);
-    setDeeds(bundle.deeds);
+    const bundle = await backend.load(id);
+    if (bundle.hero) {
+      setHero(bundle.hero);
+      setQuests(bundle.quests);
+      setDeeds(bundle.deeds);
+    }
+  }, []);
+
+  /** Turns any auth failure into one translated, non-leaking message. */
+  const handleAuthError = useCallback(
+    (err: unknown): boolean => {
+      const key = authErrorKey(errorCodeOf(err));
+      if (!key) return false; // user dismissed a popup — say nothing
+      console.error("auth:", errorCodeOf(err));
+      setAuthError(t(key));
+      return true;
+    },
+    [t]
+  );
+
+  const signUpWithEmail = useCallback(
+    async (email: string, password: string, name: string, username?: string) => {
+      const backend = backendRef.current;
+      if (!backend?.signUpWithEmail) return false;
+      setAuthError(null);
+      try {
+        const id = await backend.signUpWithEmail(email, password, name);
+        // The name can only be claimed now — the rules require an owner, and
+        // there was no signed-in user a moment ago.
+        let claimed: string | null = null;
+        if (username) {
+          const wanted = normalizeUsername(username);
+          claimed = (await backend.claimUsername(wanted, id, null)) ? wanted : null;
+          if (!claimed) setAuthError(t("user.errClaim"));
+        }
+        setPendingIdentity({ name, username: claimed });
+        await adoptSession(id);
+        return true;
+      } catch (err) {
+        handleAuthError(err);
+        return false;
+      }
+    },
+    [adoptSession, handleAuthError, t]
+  );
+
+  const signInWithEmail = useCallback(
+    async (email: string, password: string) => {
+      const backend = backendRef.current;
+      if (!backend?.signInWithEmail) return false;
+      setAuthError(null);
+      try {
+        await adoptSession(await backend.signInWithEmail(email, password));
+        return true;
+      } catch (err) {
+        handleAuthError(err);
+        return false;
+      }
+    },
+    [adoptSession, handleAuthError]
+  );
+
+  const sendPasswordReset = useCallback(async (email: string) => {
+    await backendRef.current?.sendPasswordReset?.(email).catch(() => {});
+  }, []);
+
+  const sendVerification = useCallback(async () => {
+    await backendRef.current?.sendVerification?.().catch(() => {});
+  }, []);
+
+  const deleteAccount = useCallback(async () => {
+    const backend = backendRef.current;
+    if (!backend?.deleteAccount || !uid) return;
+    try {
+      await backend.deleteAccount(uid);
+      if (typeof window !== "undefined") window.location.href = "/";
+    } catch (err) {
+      handleAuthError(err);
+    }
+  }, [uid, handleAuthError]);
+
+  const signOut = useCallback(async () => {
+    await backendRef.current?.signOut();
+    setHero(null);
+    setQuests([]);
+    setDeeds([]);
+    setFellowship(null);
+    setUid(null);
+    if (typeof window !== "undefined") window.location.href = "/";
   }, []);
 
   const resetEverything = useCallback(async () => {
@@ -555,11 +970,15 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     () => ({
       ready,
       uid,
+      account,
+      online,
       backendKind: backendRef.current?.kind ?? (isFirebaseEnabled ? "firebase" : "local"),
       hero,
       quests,
       deeds,
       fellowship,
+      profile,
+      friends,
       events,
       dismissEvent,
       createHero,
@@ -571,16 +990,36 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       joinFellowship,
       leaveFellowship,
       refreshFellowship,
-      signInWithGoogle,
+      updateProfile,
+      claimUsername,
+      usernameStatus,
+      findByHandle,
+      refreshFriends,
+      addFriendByCode,
+      removeFriend,
+      lookupProfile,
+      signUpWithEmail,
+      signInWithEmail,
+      sendPasswordReset,
+      sendVerification,
+      deleteAccount,
+      authError,
+      clearAuthError,
+      pendingIdentity,
+      signOut,
       resetEverything,
     }),
     [
       ready,
       uid,
+      account,
+      online,
       hero,
       quests,
       deeds,
       fellowship,
+      profile,
+      friends,
       events,
       dismissEvent,
       createHero,
@@ -592,7 +1031,23 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       joinFellowship,
       leaveFellowship,
       refreshFellowship,
-      signInWithGoogle,
+      updateProfile,
+      claimUsername,
+      usernameStatus,
+      findByHandle,
+      refreshFriends,
+      addFriendByCode,
+      removeFriend,
+      lookupProfile,
+      signUpWithEmail,
+      signInWithEmail,
+      sendPasswordReset,
+      sendVerification,
+      deleteAccount,
+      authError,
+      clearAuthError,
+      pendingIdentity,
+      signOut,
       resetEverything,
     ]
   );

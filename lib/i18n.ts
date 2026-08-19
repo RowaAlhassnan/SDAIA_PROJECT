@@ -54,12 +54,11 @@ export const DICT = {
     en: "Name a real goal — lose the weight, learn the language, finish the book. Legendary breaks it into the five stages every myth is made of, and pays you for walking them.",
     ar: "سمِّ هدفًا حقيقيًا — أنقص الوزن، تعلّم اللغة، أنهِ الكتاب. يقسّم «أسطوري» هدفك إلى المراحل الخمس التي تُصنع منها كل أسطورة، ويكافئك على قطعها.",
   },
-  "landing.ctaNew": { en: "Forge your hero", ar: "اصنع بطلك" },
   "landing.ctaReturn": { en: "Return to the road", ar: "عد إلى الطريق" },
   "landing.ctaFellowship": { en: "Join a Fellowship", ar: "انضم إلى رفقة" },
   "landing.note": {
-    en: "No sign-up needed to start. Your save lives in this browser until you add Firebase.",
-    ar: "لا حاجة للتسجيل للبدء. يُحفظ تقدّمك في هذا المتصفح حتى تضيف Firebase.",
+    en: "Free to join. Your chronicle is saved to your account, so it follows you to any device.",
+    ar: "الانضمام مجاني. يُحفظ سجلّك في حسابك، فيتبعك إلى أي جهاز.",
   },
   "landing.continueAs": { en: "Continue as {name}", ar: "أكمل باسم {name}" },
   "landing.stagesTitle": { en: "The five stages", ar: "المراحل الخمس" },
@@ -77,7 +76,7 @@ export const DICT = {
     en: "Missed a day? Write what it taught you and collect Wisdom instead. Your streak survives. Guilt is not a game mechanic here.",
     ar: "فاتك يوم؟ اكتب ما علّمك إياه واقبض حكمة بدلًا منه. تتابعك ينجو. الشعور بالذنب ليس آلية لعب هنا.",
   },
-  "landing.f3.title": { en: "The Ordeal is real", ar: "المحنة حقيقية" },
+  "landing.f3.title": { en: "Stage four is the hard one", ar: "المرحلة الرابعة هي الأصعب" },
   "landing.f3.body": {
     en: "Stage four makes you do the exact thing you have been avoiding. Every journey has a dragon, and it usually has your face.",
     ar: "المرحلة الرابعة تجبرك على فعل ما كنت تتجنّبه بالضبط. لكل رحلة تنين، وغالبًا ما يحمل وجهك.",
@@ -92,10 +91,9 @@ export const DICT = {
     ar: "أغلب الناس ينسحبون في اليوم التاسع.",
   },
   "landing.closeBody": {
-    en: "Day nine is not failure — it is the Road of Trials, stage two of five, exactly where the story says it should hurt. Knowing that is the whole trick.",
-    ar: "اليوم التاسع ليس فشلًا — إنه طريق الابتلاءات، المرحلة الثانية من خمس، تمامًا حيث تقول القصة إنه يجب أن يؤلم. معرفة ذلك هي الحيلة كلها.",
+    en: "Day nine is not failure — it is Practice, stage two of five, exactly where the story says it should hurt. Knowing that is the whole trick.",
+    ar: "اليوم التاسع ليس فشلًا — إنه «تدرّب»، المرحلة الثانية من خمس، تمامًا حيث تقول القصة إنه يجب أن يؤلم. معرفة ذلك هي الحيلة كلها.",
   },
-  "landing.closeCta": { en: "Begin at stage one", ar: "ابدأ من المرحلة الأولى" },
   "landing.footer": {
     en: "Built with Next.js + Firebase · Legendary",
     ar: "بُني بـ Next.js و Firebase · أسطوري",
@@ -105,31 +103,16 @@ export const DICT = {
   "create.eyebrow": { en: "Character creation", ar: "إنشاء الشخصية" },
   "create.title": { en: "Forge your {hero}", ar: "اصنع {hero}" },
   "create.titleAccent": { en: "hero", ar: "بطلك" },
+  "create.forging": { en: "Forging", ar: "نصنع" },
   "create.sub": {
     en: "Every myth needs a name and a face. Yours takes about nine seconds.",
     ar: "كل أسطورة تحتاج اسمًا ووجهًا. أمرك يستغرق تسع ثوانٍ.",
   },
-  "create.nameLabel": { en: "Hero name", ar: "اسم البطل" },
-  "create.nameHint": {
-    en: "Your real name works. So does something braver.",
-    ar: "اسمك الحقيقي يصلح. وكذلك اسم أكثر جرأة.",
-  },
-  "create.namePlaceholder": {
-    en: "e.g. Layla the Unrelenting",
-    ar: "مثال: ليلى التي لا تلين",
-  },
+  "create.nameLabel": { en: "Your name", ar: "اسمك" },
+  "create.namePlaceholder": { en: "Rowa", ar: "رواء" },
   "create.sigil": { en: "Sigil", ar: "الشعار" },
-  "create.archetype": { en: "Archetype", ar: "النمط" },
-  "create.archetypeHint": {
-    en: "Changes which deeds pay you the most. Pick how you actually win.",
-    ar: "يحدّد أي الأفعال يكافئك أكثر. اختر كيف تنتصر فعلًا.",
-  },
   "create.submit": { en: "Begin the journey", ar: "ابدأ الرحلة" },
   "create.submitBusy": { en: "Lighting the candle…", ar: "نُشعل الشمعة…" },
-  "create.google": {
-    en: "Already have a chronicle? Sign in with Google",
-    ar: "لديك سجل بالفعل؟ سجّل الدخول بجوجل",
-  },
 
   /* ---------------- dashboard ---------------- */
   "dash.doneToday": { en: "Today is {done}, {name}.", ar: "اليوم {done}، {name}." },
@@ -215,7 +198,7 @@ export const DICT = {
   },
   "quests.setAside": { en: "Set aside", ar: "جانبًا" },
   "quests.roadsNotTaken": { en: "Roads not taken", ar: "دروب لم تُسلك" },
-  "quests.shapeOf": { en: "The shape of every journey", ar: "شكل كل رحلة" },
+  "quests.shapeOf": { en: "What each stage means", ar: "ماذا تعني كل مرحلة" },
   "quests.loading": { en: "Unrolling the map…", ar: "ننشر الخريطة…" },
 
   /* ---------------- quest detail ---------------- */
@@ -287,6 +270,207 @@ export const DICT = {
     ar: "أجدول هذا في التاسعة مساءً وأنا فارغ أصلًا. أنقله إلى الصباح.",
   },
   "deed.recordLesson": { en: "📖 Record the lesson", ar: "📖 سجّل الدرس" },
+
+  /* ---------------- presence & lobby ---------------- */
+  "nav.lobby": { en: "Lobby", ar: "الساحة" },
+  "nav.messages": { en: "Messages", ar: "الرسائل" },
+  "presence.online": { en: "Online", ar: "متصل" },
+  "presence.offline": { en: "Offline", ar: "غير متصل" },
+  "presence.inRoom": { en: "in {room}", ar: "في {room}" },
+  "presence.join": { en: "Join", ar: "انضم" },
+  "presence.nobody": { en: "Nobody else is here right now.", ar: "لا أحد هنا الآن." },
+  "presence.countOnline": { en: "{n} online", ar: "{n} متصل" },
+  "lobby.title": { en: "The Lobby", ar: "الساحة" },
+  "lobby.eyebrow": { en: "Everyone on the road", ar: "الجميع على الطريق" },
+  "lobby.placeholder": { en: "Say something…", ar: "قل شيئًا…" },
+  "lobby.send": { en: "Send", ar: "إرسال" },
+  "lobby.empty": {
+    en: "No one has spoken yet. Be the first.",
+    ar: "لم يتكلّم أحد بعد. كن الأول.",
+  },
+  "lobby.typingOne": { en: "{name} is typing…", ar: "{name} يكتب…" },
+  "lobby.typingMany": { en: "{n} people are typing…", ar: "{n} أشخاص يكتبون…" },
+  "lobby.invite": { en: "Invite to a session", ar: "ادعُ إلى جلسة" },
+  "lobby.invited": { en: "Invitation sent to {name}", ar: "أُرسلت الدعوة إلى {name}" },
+
+  /* ---------------- direct messages ---------------- */
+  "dm.title": { en: "Messages", ar: "الرسائل" },
+  "dm.eyebrow": { en: "Just the two of you", ar: "بينكما فقط" },
+  "dm.empty": { en: "No conversations yet.", ar: "لا محادثات بعد." },
+  "dm.emptyBody": {
+    en: "Open a friend's card and say hello. Anything sent while they are away waits for them.",
+    ar: "افتح بطاقة صديق وألقِ التحية. ما تُرسله وهم غائبون ينتظرهم.",
+  },
+  "dm.placeholder": { en: "Write a message…", ar: "اكتب رسالة…" },
+  "dm.unread": { en: "New", ar: "جديد" },
+  "dm.unreadBanner": {
+    en: "{n} new while you were away",
+    ar: "{n} رسالة جديدة أثناء غيابك",
+  },
+  "dm.open": { en: "Message", ar: "مراسلة" },
+  "dm.back": { en: "All conversations", ar: "كل المحادثات" },
+
+  /* ---------------- friend requests ---------------- */
+  "req.incoming": { en: "Wants to walk with you", ar: "يريد السير معك" },
+  "req.outgoing": { en: "Waiting for an answer", ar: "بانتظار الرد" },
+  "req.accept": { en: "Accept", ar: "قبول" },
+  "req.decline": { en: "Decline", ar: "رفض" },
+  "req.cancel": { en: "Cancel", ar: "إلغاء" },
+  "req.send": { en: "Send request", ar: "أرسل طلبًا" },
+  "req.sent": { en: "Request sent", ar: "أُرسل الطلب" },
+  "req.search": { en: "Find a friend", ar: "ابحث عن صديق" },
+  "req.searchHint": {
+    en: "A name, @username, or friend code",
+    ar: "اسم، أو اسم مستخدم، أو رمز صداقة",
+  },
+  "req.noResults": { en: "Nobody by that name.", ar: "لا أحد بهذا الاسم." },
+  "req.pending": { en: "Pending", ar: "معلّق" },
+
+  /* ---------------- shared quest sessions ---------------- */
+  "room.title": { en: "Shared session", ar: "جلسة مشتركة" },
+  "room.eyebrow": { en: "One goal, walked together", ar: "هدف واحد، تسيرون معًا" },
+  "room.create": { en: "Start a session", ar: "ابدأ جلسة" },
+  "room.name": { en: "What are you all working on?", ar: "على ماذا تعملون جميعًا؟" },
+  "room.namePlaceholder": { en: "Morning run, 30 minutes", ar: "جري الصباح، ثلاثون دقيقة" },
+  "room.start": { en: "Open the session", ar: "افتح الجلسة" },
+  "room.join": { en: "Join the session", ar: "انضم إلى الجلسة" },
+  "room.leave": { en: "Leave", ar: "مغادرة" },
+  "room.members": { en: "{n} here", ar: "{n} هنا" },
+  "room.feed": { en: "Live feed", ar: "البث المباشر" },
+  "room.feedEmpty": { en: "Nothing yet. Do something.", ar: "لا شيء بعد. افعل شيئًا." },
+  "room.iDidIt": { en: "⚔️ I did it", ar: "⚔️ فعلتها" },
+  "room.iStumbled": { en: "🩹 I stumbled", ar: "🩹 تعثّرت" },
+  "room.joined": { en: "{name} joined", ar: "انضم {name}" },
+  "room.left": { en: "{name} left", ar: "غادر {name}" },
+  "room.deed": { en: "{name} did it", ar: "{name} فعلها" },
+  "room.wisdom": { en: "{name} stumbled — and said so", ar: "{name} تعثّر — وقالها" },
+  "room.notFound": { en: "That session has ended", ar: "انتهت هذه الجلسة" },
+  "room.full": { en: "That session is full", ar: "الجلسة ممتلئة" },
+  "room.share": { en: "Invite a friend", ar: "ادعُ صديقًا" },
+
+  /* ---------------- usernames ---------------- */
+  "user.label": { en: "Username", ar: "اسم المستخدم" },
+  "user.hint": {
+    en: "Letters, numbers and underscores. This is how friends find you.",
+    ar: "حروف وأرقام وشرطات سفلية. هكذا يجدك أصدقاؤك.",
+  },
+  "user.placeholder": { en: "ROWA_123", ar: "ROWA_123" },
+  "user.checking": { en: "Checking…", ar: "جارٍ التحقق…" },
+  "user.available": { en: "{handle} is free", ar: "{handle} متاح" },
+  "user.taken": { en: "{handle} is already taken", ar: "{handle} مأخوذ بالفعل" },
+  "user.yours": { en: "This is already yours", ar: "هذا لك بالفعل" },
+  "user.errShort": { en: "At least {n} characters.", ar: "{n} أحرف على الأقل." },
+  "user.errLong": { en: "At most {n} characters.", ar: "{n} حرفًا كحد أقصى." },
+  "user.errShape": {
+    en: "Use letters, numbers and underscores only.",
+    ar: "استخدم الحروف والأرقام والشرطات السفلية فقط.",
+  },
+  "user.errReserved": { en: "That name is reserved.", ar: "هذا الاسم محجوز." },
+  "user.errLeading": {
+    en: "Cannot begin with an underscore.",
+    ar: "لا يمكن أن يبدأ بشرطة سفلية.",
+  },
+  "user.errClaim": {
+    en: "Someone claimed that name first. Try another.",
+    ar: "سبقك أحدهم إلى هذا الاسم. جرّب غيره.",
+  },
+  "user.unchecked": {
+    en: "Could not check availability — you can still try it.",
+    ar: "تعذّر التحقق من التوفّر — لا يزال بإمكانك تجربته.",
+  },
+  "user.none": { en: "No username yet", ar: "لا اسم مستخدم بعد" },
+  "user.claim": { en: "Claim it", ar: "احجزه" },
+
+  /* ---------------- profile ---------------- */
+  "nav.friends": { en: "Friends", ar: "الأصدقاء" },
+  "profile.title": { en: "Profile", ar: "الملف" },
+  "profile.eyebrow": { en: "Your public face", ar: "وجهك العام" },
+  "profile.edit": { en: "Edit profile", ar: "تعديل الملف" },
+  "profile.save": { en: "Save", ar: "حفظ" },
+  "profile.cancel": { en: "Cancel", ar: "إلغاء" },
+  "profile.tagline": { en: "One line about your quest", ar: "سطر واحد عن رحلتك" },
+  "profile.taglinePlaceholder": {
+    en: "Chasing a 5k and losing to my own excuses.",
+    ar: "أطارد خمسة كيلومترات وأخسر أمام أعذاري.",
+  },
+  "profile.taglineHint": { en: "{n} characters left", ar: "بقي {n} حرفًا" },
+  "profile.share": { en: "Share my profile", ar: "شارك ملفي" },
+  "profile.copied": { en: "Copied", ar: "نُسخ" },
+  "profile.joined": { en: "Walking since {date}", ar: "يسير منذ {date}" },
+  "profile.onTheRoad": { en: "Currently walking", ar: "يسير حاليًا" },
+  "profile.noQuests": { en: "No open journeys.", ar: "لا رحلات مفتوحة." },
+  "profile.private": {
+    en: "Deeds and wisdom lessons stay private. Only what you see here is public.",
+    ar: "تبقى الأفعال ودروس الحكمة خاصة. ما تراه هنا فقط هو العام.",
+  },
+  "profile.notFound": { en: "No hero by that code", ar: "لا بطل بهذا الرمز" },
+  "profile.notFoundBody": {
+    en: "Check the six characters, or ask them to send their code again.",
+    ar: "راجع الأحرف الستة، أو اطلب منهم إرسال الرمز مجددًا.",
+  },
+  "profile.addFriend": { en: "Add as friend", ar: "أضِف كصديق" },
+  "profile.isFriend": { en: "Already your friend", ar: "صديقك بالفعل" },
+  "profile.isYou": { en: "This is you", ar: "هذا أنت" },
+
+  /* ---------------- friends ---------------- */
+  "friends.title": { en: "Friends", ar: "الأصدقاء" },
+  "friends.eyebrow": { en: "Who walks beside you", ar: "من يسير بجانبك" },
+  "friends.add": { en: "Add a friend", ar: "أضف صديقًا" },
+  "friends.addedTitle": { en: "{name} joined your circle", ar: "انضم {name} إلى دائرتك" },
+  "friends.addedBody": {
+    en: "You will see each other's progress from now on.",
+    ar: "سترى كل منكما تقدّم الآخر من الآن.",
+  },
+  "friends.emptyTitle": { en: "Nobody yet", ar: "لا أحد بعد" },
+  "friends.emptyBody": {
+    en: "Share your friend code and add theirs. Friends appear on your journey map, walking their own roads.",
+    ar: "شارك رمز صداقتك وأضف رمزهم. يظهر الأصدقاء على خريطة رحلتك، يسيرون دروبهم.",
+  },
+  "friends.remove": { en: "Remove", ar: "إزالة" },
+  "friends.removeConfirm": { en: "Remove {name}?", ar: "إزالة {name}؟" },
+  "friends.count": { en: "{n} friends", ar: "{n} أصدقاء" },
+  "friends.countOne": { en: "1 friend", ar: "صديق واحد" },
+  "friends.viewProfile": { en: "View profile", ar: "عرض الملف" },
+  "friends.lastSeen": { en: "updated {when}", ar: "حُدّث {when}" },
+
+  /* ---------------- open roads ---------------- */
+  "roads.eyebrow": { en: "Open roads", ar: "دروب مفتوحة" },
+  "roads.title": { en: "Roads everyone is walking", ar: "دروب يسير فيها الجميع" },
+  "roads.walkers": { en: "{n} walking", ar: "{n} يسيرون" },
+  "roads.walkersOne": { en: "1 walking", ar: "شخص واحد يسير" },
+  "roads.empty": {
+    en: "No open roads yet. Start a journey and yours will show here.",
+    ar: "لا دروب مفتوحة بعد. ابدأ رحلة وسيظهر دربك هنا.",
+  },
+  "roads.loading": { en: "Looking down the roads…", ar: "نتفقّد الدروب…" },
+
+  /* ---------------- walking together ---------------- */
+  "walk.invite": { en: "Invite a friend to this road", ar: "ادعُ صديقًا إلى هذا الطريق" },
+  "walk.inviteShort": { en: "Invite", ar: "دعوة" },
+  "walk.inviteText": {
+    en: "I'm walking \"{title}\" on Legendary — {days} days. Walk it with me: {url}",
+    ar: "أسير في «{title}» على «أسطوري» — {days} يومًا. سِر معي: {url}",
+  },
+  "walk.inviteCopied": { en: "Invitation copied", ar: "نُسخت الدعوة" },
+  "walk.adopt": { en: "Walk this too", ar: "سِر فيه أيضًا" },
+  "walk.adopting": { en: "Opening the road…", ar: "نفتح الطريق…" },
+  "walk.already": { en: "Already on this road", ar: "أنت على هذا الطريق" },
+  "walk.adopted": {
+    en: "You are both walking “{title}” now",
+    ar: "أنتما الآن تسيران في «{title}»",
+  },
+  "walk.adoptedBody": {
+    en: "Open the quest map — they are on your road.",
+    ar: "افتح خريطة الرحلة — هم على طريقك.",
+  },
+  "walk.friendsTitle": { en: "Roads your friends are walking", ar: "دروب يسير فيها أصدقاؤك" },
+  "walk.friendsEyebrow": { en: "Walk together", ar: "سيروا معًا" },
+  "walk.friendsEmpty": {
+    en: "None of your friends have an open journey yet.",
+    ar: "لا أحد من أصدقائك في رحلة مفتوحة بعد.",
+  },
+  "walk.byWho": { en: "with {name}", ar: "مع {name}" },
+  "walk.dayCount": { en: "{n} days", ar: "{n} يومًا" },
 
   /* ---------------- journey map ---------------- */
   "map.eyebrow": { en: "Journey map", ar: "خريطة الرحلة" },
@@ -421,6 +605,186 @@ export const DICT = {
   "hall.reset": { en: "Start a new chronicle", ar: "ابدأ سجلًا جديدًا" },
   "hall.resetYes": { en: "Yes, burn the chronicle", ar: "نعم، أحرق السجل" },
   "hall.resetNo": { en: "Keep my legend", ar: "احتفظ بأسطورتي" },
+
+  /* ---------------- sign in / sign up ---------------- */
+  "auth.title": { en: "Your chronicle, kept safe", ar: "سجلّك، محفوظًا" },
+  "auth.subtitleIn": { en: "Sign in to continue your journey.", ar: "سجّل الدخول لمتابعة رحلتك." },
+  "auth.subtitleUp": {
+    en: "Create an account so your legend survives this device.",
+    ar: "أنشئ حسابًا لتبقى أسطورتك بعد هذا الجهاز.",
+  },
+  "auth.tabIn": { en: "Sign in", ar: "تسجيل الدخول" },
+  "auth.tabUp": { en: "Create account", ar: "إنشاء حساب" },
+  "auth.email": { en: "Email", ar: "البريد الإلكتروني" },
+  "auth.emailPlaceholder": { en: "you@example.com", ar: "you@example.com" },
+  "auth.password": { en: "Password", ar: "كلمة المرور" },
+  "auth.passwordHint": {
+    en: "At least {n} characters. A short sentence you will remember beats a jumble you will not.",
+    ar: "{n} حرفًا على الأقل. جملة قصيرة تتذكّرها خير من خليط تنساه.",
+  },
+  "auth.show": { en: "Show", ar: "إظهار" },
+  "auth.hide": { en: "Hide", ar: "إخفاء" },
+  "auth.submitIn": { en: "Sign in", ar: "تسجيل الدخول" },
+  "auth.submitUp": { en: "Create account", ar: "إنشاء الحساب" },
+  "auth.busyIn": { en: "Signing in…", ar: "جارٍ تسجيل الدخول…" },
+  "auth.busyUp": { en: "Creating…", ar: "جارٍ الإنشاء…" },
+  "auth.forgot": { en: "Forgot your password?", ar: "نسيت كلمة المرور؟" },
+  "auth.resetSent": {
+    en: "If that email has an account, a reset link is on its way.",
+    ar: "إن كان لهذا البريد حساب، فرابط إعادة التعيين في طريقه إليه.",
+  },
+  "auth.resetNeedEmail": { en: "Enter your email first.", ar: "أدخل بريدك أولًا." },
+  "auth.needAccount": {
+    en: "An account is needed to play — it is what keeps your journey safe.",
+    ar: "الحساب مطلوب للعب — فهو ما يحفظ رحلتك.",
+  },
+  "auth.notConfigured": {
+    en: "Sign-in is not configured for this deployment yet.",
+    ar: "لم يُهيّأ تسجيل الدخول لهذا النشر بعد.",
+  },
+  "auth.switchToUp": { en: "New here? Create an account", ar: "جديد هنا؟ أنشئ حسابًا" },
+  "auth.switchToIn": { en: "Already have an account? Sign in", ar: "لديك حساب؟ سجّل الدخول" },
+  "auth.upgradeNote": {
+    en: "Your current progress will be carried into the new account.",
+    ar: "سيُنقل تقدّمك الحالي إلى الحساب الجديد.",
+  },
+
+  "auth.fieldEmailRequired": {
+    en: "Enter your email address.",
+    ar: "أدخل بريدك الإلكتروني.",
+  },
+  "auth.fieldEmailInvalid": {
+    en: "That does not look like an email address.",
+    ar: "لا يبدو هذا بريدًا إلكترونيًا صحيحًا.",
+  },
+  "auth.fieldPasswordRequired": {
+    en: "Enter your password.",
+    ar: "أدخل كلمة المرور.",
+  },
+  "auth.fieldNameRequired": {
+    en: "Please enter your name.",
+    ar: "من فضلك أدخل اسمك.",
+  },
+  "auth.fixFields": {
+    en: "Check the highlighted fields above.",
+    ar: "راجع الحقول المحدّدة بالأعلى.",
+  },
+
+  "auth.strength0": { en: "Too short", ar: "قصيرة جدًا" },
+  "auth.strength1": { en: "Weak", ar: "ضعيفة" },
+  "auth.strength2": { en: "Fair", ar: "مقبولة" },
+  "auth.strength3": { en: "Good", ar: "جيدة" },
+  "auth.strength4": { en: "Strong", ar: "قوية" },
+  "auth.pwTooShort": { en: "Use at least {n} characters.", ar: "استخدم {n} حرفًا على الأقل." },
+  "auth.pwTooLong": { en: "That is longer than {n} characters.", ar: "أطول من {n} حرفًا." },
+  "auth.pwCommon": {
+    en: "That password appears on every attacker's first-guess list.",
+    ar: "كلمة المرور هذه ضمن أول ما يجرّبه المهاجمون.",
+  },
+  "auth.pwContainsEmail": {
+    en: "Do not put your email inside your password.",
+    ar: "لا تضع بريدك داخل كلمة المرور.",
+  },
+  "auth.pwRepeated": {
+    en: "That is a pattern, not a password.",
+    ar: "هذا نمط متكرر، لا كلمة مرور.",
+  },
+
+  "auth.errInvalid": {
+    en: "Email or password is incorrect.",
+    ar: "البريد أو كلمة المرور غير صحيحة.",
+  },
+  "auth.errInUse": {
+    en: "That email may already have an account. Try signing in, or reset your password.",
+    ar: "قد يكون لهذا البريد حساب بالفعل. جرّب تسجيل الدخول أو أعد تعيين كلمة المرور.",
+  },
+  "auth.errEmail": { en: "That email address is not valid.", ar: "هذا البريد غير صالح." },
+  "auth.errWeak": { en: "That password is too weak.", ar: "كلمة المرور ضعيفة جدًا." },
+  "auth.errThrottled": {
+    en: "Too many attempts. Wait a few minutes and try again.",
+    ar: "محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.",
+  },
+  "auth.errNetwork": {
+    en: "No connection. Check your network and try again.",
+    ar: "لا يوجد اتصال. تحقّق من الشبكة وحاول مجددًا.",
+  },
+  "auth.errReauth": {
+    en: "For your security, sign in again before doing that.",
+    ar: "لأمانك، سجّل الدخول مجددًا قبل تنفيذ ذلك.",
+  },
+  "auth.errDisabled": { en: "This account has been disabled.", ar: "تم تعطيل هذا الحساب." },
+  "auth.errNotEnabled": {
+    en: "That sign-in method is not enabled for this project.",
+    ar: "طريقة تسجيل الدخول هذه غير مفعّلة في هذا المشروع.",
+  },
+  "auth.errGeneric": {
+    en: "Something went wrong. Please try again.",
+    ar: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+  },
+
+  "auth.verifyTitle": { en: "Confirm your email", ar: "أكّد بريدك الإلكتروني" },
+  "auth.verifyBody": {
+    en: "We sent a link to {email}. Confirming it lets you recover your account if you lose your password.",
+    ar: "أرسلنا رابطًا إلى {email}. تأكيده يتيح لك استعادة حسابك إن نسيت كلمة المرور.",
+  },
+  "auth.verifyResend": { en: "Send it again", ar: "أعد الإرسال" },
+  "auth.verifySent": { en: "Sent. Check your inbox.", ar: "أُرسل. تفقّد بريدك." },
+  "auth.verified": { en: "Email confirmed", ar: "تم تأكيد البريد" },
+
+  "auth.deleteTitle": { en: "Delete account", ar: "حذف الحساب" },
+  "auth.deleteBody": {
+    en: "This erases your hero, every quest, and every lesson you wrote. It cannot be undone.",
+    ar: "سيؤدي هذا إلى محو بطلك وكل رحلاتك وكل درس كتبته. لا يمكن التراجع.",
+  },
+  "auth.deleteConfirm": { en: "Delete everything", ar: "احذف كل شيء" },
+  "auth.deleteCancel": { en: "Keep my account", ar: "احتفظ بحسابي" },
+
+  /* ---------------- account & connection ---------------- */
+  "acct.title": { en: "Account", ar: "الحساب" },
+  "acct.anonymous": { en: "Guest chronicle", ar: "سجل ضيف" },
+  "acct.anonymousBody": {
+    en: "This chronicle lives only on this device. Sign in to keep it, and to reach it from your phone.",
+    ar: "هذا السجل موجود على هذا الجهاز فقط. سجّل الدخول للاحتفاظ به والوصول إليه من هاتفك.",
+  },
+  "acct.signedInAs": { en: "Signed in as {who}", ar: "مسجّل الدخول باسم {who}" },
+  "acct.signOut": { en: "Sign out", ar: "تسجيل الخروج" },
+  "acct.menu": { en: "Account", ar: "الحساب" },
+  "acct.openMenu": { en: "Open the account menu", ar: "افتح قائمة الحساب" },
+  "acct.signOutConfirm": { en: "Sign out?", ar: "تسجيل الخروج؟" },
+  "acct.signOutCancel": { en: "Stay", ar: "البقاء" },
+  "acct.signOutLocalWarn": {
+    en: "This device holds the only copy — signing out erases it.",
+    ar: "هذا الجهاز يحمل النسخة الوحيدة — تسجيل الخروج يمحوها.",
+  },
+  "acct.settings": { en: "Account settings", ar: "إعدادات الحساب" },
+  "acct.syncing": { en: "Saved to the cloud", ar: "محفوظ في السحابة" },
+  "acct.offline": { en: "Offline — changes will sync", ar: "غير متصل — ستُزامَن التغييرات" },
+  "err.save": {
+    en: "Could not save that. It will retry when you reconnect.",
+    ar: "تعذّر الحفظ. ستتم إعادة المحاولة عند عودة الاتصال.",
+  },
+  "err.title": { en: "Save failed", ar: "فشل الحفظ" },
+  "err.signIn": { en: "Sign-in failed", ar: "فشل تسجيل الدخول" },
+  "err.signInBody": {
+    en: "The sign-in window was closed or blocked. Try again.",
+    ar: "أُغلقت نافذة تسجيل الدخول أو مُنعت. حاول مرة أخرى.",
+  },
+
+  /* ---------------- invites ---------------- */
+  "fel.invite": { en: "Invite a friend", ar: "ادعُ صديقًا" },
+  "fel.inviteCopied": { en: "Invite link copied", ar: "نُسخ رابط الدعوة" },
+  "fel.inviteText": {
+    en: "Walk with me on Legendary. Fellowship code: {code}",
+    ar: "امشِ معي في «أسطوري». رمز الرفقة: {code}",
+  },
+  "fel.joinPrefilled": {
+    en: "You were invited to a fellowship. Tap join.",
+    ar: "لقد دُعيت إلى رفقة. اضغط انضمام.",
+  },
+  "fel.codeInvalid": {
+    en: "That code is not the right shape — six letters and numbers.",
+    ar: "هذا الرمز غير صحيح — ستة أحرف وأرقام.",
+  },
 
   /* ---------------- toasts ---------------- */
   "toast.wisdomTitle": { en: "+{n} Wisdom", ar: "+{n} حكمة" },

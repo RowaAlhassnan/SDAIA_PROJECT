@@ -12,7 +12,6 @@ export interface Hero {
   id: string;
   name: string;
   avatar: string;
-  archetype: ArchetypeId;
   xp: number;
   wisdom: number;
   createdAt: number;
@@ -23,9 +22,12 @@ export interface Hero {
   lastTriumphDay: string | null;
   badges: string[];
   fellowshipCode: string | null;
+  /** Doc id of this hero's public profile card, once published. */
+  profileCode: string | null;
+  /** Canonical, unique, lower-case. Null until claimed. */
+  username: string | null;
+  tagline: string;
 }
-
-export type ArchetypeId = "warrior" | "sage" | "ranger" | "artificer" | "bard";
 
 export interface Quest {
   id: string;
@@ -67,13 +69,116 @@ export interface FellowshipMember {
   id: string;
   name: string;
   avatar: string;
-  archetype: ArchetypeId;
   xp: number;
   wisdom: number;
   streak: number;
   deeds: number;
   quests?: MemberQuest[];
   npc?: boolean;
+}
+
+/**
+ * The public face of a hero. Lives in its own collection so other people can
+ * read it — a chronicle (quests, deeds, wisdom lessons) never leaves
+ * `heroes/{uid}`, which only its owner can read.
+ */
+export interface ProfileCard {
+  /** Six characters, and the document id: this is the friend code. */
+  code: string;
+  uid: string;
+  name: string;
+  username: string | null;
+  /** Lower-cased name, so search can match by prefix. */
+  nameLower: string;
+  avatar: string;
+  tagline: string;
+  xp: number;
+  wisdom: number;
+  streak: number;
+  bestStreak: number;
+  deeds: number;
+  badges: number;
+  questsDone: number;
+  joinedAt: number;
+  updatedAt: number;
+  quests: MemberQuest[];
+}
+
+/** Lower-cased name, so the friend search can do prefix matching. */
+export interface Presence {
+  uid: string;
+  name: string;
+  avatar: string;
+  code: string;
+  /** Beat forward while the tab is alive; staleness decides "offline". */
+  lastSeen: number;
+  roomId: string | null;
+  roomTitle: string | null;
+}
+
+export interface FriendRequest {
+  id: string;
+  from: string;
+  to: string;
+  fromCard: ProfileCard;
+  createdAt: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  from: string;
+  name: string;
+  avatar: string;
+  text: string;
+  at: number;
+}
+
+/** A DM thread. `lastRead` drives the unread banner. */
+export interface DirectThread {
+  id: string;
+  members: string[];
+  lastMessageAt: number;
+  lastText: string;
+  lastFrom: string;
+  lastRead: Record<string, number>;
+}
+
+export interface RoomMember {
+  uid: string;
+  name: string;
+  avatar: string;
+  joinedAt: number;
+  deeds: number;
+}
+
+/** A shared quest session: one goal, several people, walked together. */
+export interface Room {
+  id: string;
+  title: string;
+  hostUid: string;
+  category: QuestCategory;
+  createdAt: number;
+  closedAt: number | null;
+  members: Record<string, RoomMember>;
+}
+
+export interface RoomEvent {
+  id: string;
+  uid: string;
+  name: string;
+  avatar: string;
+  kind: "joined" | "deed" | "wisdom" | "left";
+  text: string;
+  at: number;
+}
+
+export interface Friendship {
+  /** Both uids, sorted and joined — so a pair can only ever have one doc. */
+  id: string;
+  members: string[];
+  createdAt: number;
+  /** Each side keeps its own card current; neither may touch the other's. */
+  cards: Record<string, ProfileCard>;
 }
 
 export interface Fellowship {

@@ -113,6 +113,14 @@ export default function Landing() {
           <span className="gold-text">{t("app.name")}</span>
         </span>
         <div className="flex items-center gap-3">
+          {ready && !hero && (
+            <Link
+              href="/auth"
+              className="text-sm text-muted transition-colors hover:text-gold"
+            >
+              {t("auth.tabIn")}
+            </Link>
+          )}
           {ready && hero && (
             <Link
               href="/dashboard"
@@ -138,15 +146,23 @@ export default function Landing() {
           {t("landing.sub")}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <LinkButton
-            href={hero ? "/dashboard" : "/create"}
-            className="px-6 py-3 text-base hover:scale-[1.03]"
-          >
-            {hero ? t("landing.ctaReturn") : t("landing.ctaNew")} ⚔️
-          </LinkButton>
-          <LinkButton href="/fellowship" tone="ghost" className="px-6 py-3 text-base">
-            {t("landing.ctaFellowship")}
-          </LinkButton>
+          {hero ? (
+            <>
+              <LinkButton
+                href="/dashboard"
+                className="px-6 py-3 text-base hover:scale-[1.03]"
+              >
+                {t("landing.ctaReturn")} ⚔️
+              </LinkButton>
+              <LinkButton href="/fellowship" tone="ghost" className="px-6 py-3 text-base">
+                {t("landing.ctaFellowship")}
+              </LinkButton>
+            </>
+          ) : (
+            <LinkButton href="/auth" className="px-6 py-3 text-base hover:scale-[1.03]">
+              {t("auth.tabIn")} ⚔️
+            </LinkButton>
+          )}
         </div>
         <p className="mt-4 text-xs text-muted">{t("landing.note")}</p>
       </section>
@@ -195,10 +211,10 @@ export default function Landing() {
             {t("landing.closeBody")}
           </p>
           <LinkButton
-            href={hero ? "/dashboard" : "/create"}
+            href={hero ? "/dashboard" : "/auth"}
             className="mt-7 px-7 py-3 text-base hover:scale-[1.03]"
           >
-            {t("landing.closeCta")} 🕯️
+            {hero ? t("landing.ctaReturn") : t("auth.tabIn")} 🕯️
           </LinkButton>
         </Panel>
       </Reveal>

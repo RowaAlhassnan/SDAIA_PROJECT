@@ -227,28 +227,61 @@ export function Stat({
   );
 }
 
+/**
+ * A labelled control. When `error` is present the label turns, the message
+ * replaces the hint, and it is announced — so the alert reaches a screen
+ * reader, not only the eye.
+ */
 export function Field({
   label,
   hint,
+  error,
+  ok,
   children,
 }: {
   label: string;
   hint?: string;
+  error?: ReactNode;
+  /** Shows a quiet confirmation tick once the field is valid. */
+  ok?: boolean;
   children: ReactNode;
 }) {
   return (
     <label className="group block">
-      <span className="mb-1.5 block text-[11px] uppercase tracking-[0.18em] text-muted transition-colors group-focus-within:text-gold">
+      <span
+        className={`mb-1.5 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] transition-colors ${
+          error ? "text-ember" : "text-muted group-focus-within:text-gold"
+        }`}
+      >
         {label}
+        {ok && !error && (
+          <span className="animate-pop text-sage normal-case" aria-hidden>
+            ✓
+          </span>
+        )}
       </span>
       {children}
-      {hint && <span className="mt-1.5 block text-xs text-muted">{hint}</span>}
+      {error ? (
+        <span
+          role="alert"
+          className="animate-rise mt-1.5 flex items-start gap-1.5 text-xs text-ember"
+        >
+          <span aria-hidden>⚠</span>
+          <span>{error}</span>
+        </span>
+      ) : hint ? (
+        <span className="mt-1.5 block text-xs text-muted">{hint}</span>
+      ) : null}
     </label>
   );
 }
 
 export const inputClass =
   "w-full rounded-xl border border-edge bg-black/40 px-4 py-2.5 text-parchment outline-none transition-all duration-200 focus:border-gold/70 focus:bg-black/60 focus:ring-2 focus:ring-gold/20";
+
+/** Swap in place of `inputClass` when the field has an alert on it. */
+export const inputErrorClass =
+  "w-full rounded-xl border border-ember bg-ember/[0.06] px-4 py-2.5 text-parchment outline-none transition-all duration-200 focus:border-ember focus:ring-2 focus:ring-ember/25";
 
 /**
  * A directional arrow that flips with the writing direction, so "back" points

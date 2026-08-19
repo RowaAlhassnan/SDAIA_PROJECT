@@ -1,6 +1,12 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from "firebase/firestore";
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -17,6 +23,7 @@ export const isFirebaseEnabled = Boolean(
 );
 
 let app: FirebaseApp | null = null;
+let db: Firestore | null = null;
 
 function getFirebaseApp(): FirebaseApp {
   if (!app) app = getApps()[0] ?? initializeApp(config);
@@ -27,6 +34,22 @@ export function firebaseAuth(): Auth {
   return getAuth(getFirebaseApp());
 }
 
+/**
+ * Firestore with an on-disk cache, so a hero who loses signal mid-deed still
+ * sees their chronicle and has the write flushed when they come back. Long
+ * polling is auto-detected because corporate proxies and some mobile networks
+ * break the streaming transport.
+ */
 export function firebaseDb(): Firestore {
-  return getFirestore(getFirebaseApp());
+  if (db) return db;
+  try {
+    db = initializeFirestore(getFirebaseApp(), {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+      experimentalAutoDetectLongPolling: true,
+    });
+  } catch {
+    // Already initialised elsewhere (fast refresh, or a second call).
+    db = getFirestore(getFirebaseApp());
+  }
+  return db;
 }

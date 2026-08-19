@@ -7,7 +7,7 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc lib/journey.ts lib/i18n.ts lib/map.ts --outDir .engine-out --module commonjs --target es2020 --skipLibCheck && node scripts/engine-check.cjs"
+    "test": "tsc lib/journey.ts lib/i18n.ts lib/map.ts lib/auth.ts lib/profile.ts lib/social.ts lib/username.ts --outDir .engine-out --module commonjs --target es2020 --skipLibCheck && node scripts/engine-check.cjs"
   },
   "dependencies": {
     "firebase": "^12.17.1",

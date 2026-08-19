@@ -20,13 +20,14 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-That's it. **No Firebase setup required to play** — with no credentials the app
-saves to `localStorage` and seeds your Fellowship with four rival heroes so the
-leaderboard is alive. Add Firebase keys later and the exact same UI switches to
-Firestore (see below).
+**Firebase is required**, because an account is required to play — see
+[SETUP.md](./SETUP.md) for the ten-minute setup. For offline development only,
+`NEXT_PUBLIC_ALLOW_LOCAL_DEV=true` falls back to a local session and seeds your
+Fellowship with four rival heroes. That flag is ignored whenever Firebase is
+configured, so it cannot weaken production.
 
 ```bash
-npm test           # 103 checks: engine, echoes, map, companions, translations
+npm test           # 141 checks: engine, map, auth policy, i18n completeness
 npm run build      # production build
 ```
 
@@ -262,15 +263,70 @@ check already caught one real bug.
 
 ---
 
-## Connecting Firebase
+## Going to production
 
-1. Create a project at [console.firebase.google.com](https://console.firebase.google.com).
-2. Enable **Authentication → Anonymous** (and **Google** if you want the sign-in
-   button on the create screen).
-3. Create a **Firestore** database.
-4. `cp .env.local.example .env.local` and paste in your web app's config.
-5. Restart `npm run dev`. The header badge flips from `💾 local save` to `☁️ firebase`.
-6. Deploy the included rules: `firebase deploy --only firestore:rules`
+**Full walkthrough: [SETUP.md](./SETUP.md)** — ten minutes, eight steps, with an
+end-to-end checklist.
+
+The short version: create a Firebase project, enable **Anonymous + Google**
+sign-in, create Firestore, paste six keys into `.env.local`, and
+`firebase deploy --only firestore:rules`. The header badge flips from
+`💾 local save` to `☁️ firebase` when it is live.
+
+### Sign in / sign up
+
+Full write-up: **[SECURITY.md](./SECURITY.md)**.
+
+**An account is required to play** — email + password at `/auth`. That is the
+only method: no Google, no phone, no guest path: every route that touches a chronicle sits behind
+`<AuthGate>`, and the client never mints a session of its own.
+
+- **Legacy guest sessions upgrade cleanly.** Anyone holding a session from
+  before accounts were required signs up via `linkWithCredential` rather than
+  creating a second user, so the uid does not change and a week of deeds
+  survives.
+- **Password policy follows NIST SP 800-63B**: minimum 12 characters, and that
+  is the *only* hard rule. No composition requirements, no expiry, paste allowed,
+  spaces allowed, non-Latin allowed. Screening is done on reductions of the
+  password, so `password1234` and `p4ssw0rd1234` are both caught.
+- **No account enumeration.** Every sign-in failure collapses to one message,
+  and a password reset reports success even for an unknown address. A test
+  asserts the four distinct Firebase error codes map to the *same* string.
+- **Email verification** on sign-up, resendable from the Hall, never required
+  to play.
+- **Account deletion** erases the chronicle *before* the auth user — the other
+  order would leave the rules denying access to orphaned data.
+
+### What else is production-grade
+- **Live fellowships.** The fellowship document is streamed with `onSnapshot`,
+  so companions move along your journey map as they walk, without a reload.
+- **Offline-tolerant.** Firestore runs with a persistent on-disk cache and
+  multi-tab coordination; long polling is auto-detected for networks that break
+  the streaming transport. Log a deed on a train, it lands when you resurface.
+- **One deed per quest per day, by construction.** Deed ids are
+  `{questId}__{day}`, so a double tap or a second device overwrites rather than
+  forking the chronicle.
+- **Failures are visible.** Writes no longer fail silently — a failed save
+  raises a red toast that stays 14 seconds, and the header shows an offline
+  state.
+- **Invites are one tap.** `/fellowship?join=CODE` pre-fills and explains
+  itself; the share button uses the native share sheet where it exists and
+  falls back to the clipboard. Pasting the whole URL into the code field works.
+- **The practice rivals disappear.** Lyra, Kade, Nour and Teo are seeded only by
+  the local backend, so a real fellowship shows only real people.
+
+### Security rules
+
+`firestore.rules` is validated, not just scoped: a chronicle is readable and
+writable only by its owner; hero names, quest lengths, deed text and XP have
+enforced bounds; a fellowship founder can only place themselves in the company;
+and a member can edit **only their own entry** in the members map, capped at 50
+members.
+
+What the rules cannot do is prove a score was *earned* — XP is computed on the
+client. `SETUP.md` explains the Cloud Function path if you need authoritative
+scoring, and the code is already shaped for it: every reward is computed in one
+place, `applyOutcome`.
 
 ### Data layout
 
@@ -304,6 +360,11 @@ lib/backend.ts        one storage interface…
 lib/local-backend.ts  …implemented against localStorage
 lib/firebase-backend.ts  …and against Firestore
 lib/store.ts          picks one at runtime based on whether env vars exist
+
+lib/auth.ts           password policy + enumeration-safe error mapping
+firestore.rules       validated, per-owner security rules — deploy these
+SETUP.md              the ten-minute path from this repo to a live product
+SECURITY.md           the policy, the console settings, and the known limits
 
 components/journey-map.tsx    the interactive map: road, landmarks, markers
 components/motion.tsx         Reveal, CountUp, Ring, SparkBurst, haptics

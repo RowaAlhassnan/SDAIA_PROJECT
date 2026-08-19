@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { DeedCard } from "@/components/deed-card";
 import { JourneyMap } from "@/components/journey-map";
 import { useGame } from "@/components/game-provider";
+import { useState } from "react";
 import { useLang } from "@/components/language-provider";
 import { Arrow, Bar, Button, Empty, Panel, SectionTitle } from "@/components/ui";
 import { Reveal, Ring } from "@/components/motion";
@@ -14,7 +15,8 @@ import { CATEGORIES, questProgress, stageDef } from "@/lib/journey";
 export default function QuestDetail() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { quests, deeds, archiveQuest } = useGame();
+  const { quests, deeds, archiveQuest, hero } = useGame();
+  const [invited, setInvited] = useState(false);
   const { t, tl } = useLang();
 
   const quest = quests.find((q) => q.id === id);
@@ -49,9 +51,38 @@ export default function QuestDetail() {
   return (
     <div className="flex flex-col gap-8">
       <section>
-        <Link href="/quests" className="text-xs text-muted hover:text-gold">
-          <Arrow dir="back" /> {t("quest.back")}
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link href="/quests" className="text-xs text-muted hover:text-gold">
+            <Arrow dir="back" /> {t("quest.back")}
+          </Link>
+          <Button
+            tone="ghost"
+            className="!px-3 !py-1.5 !text-xs"
+            onClick={async () => {
+              // The invitation points at your profile, where the quest is
+              // listed with a "walk this too" button.
+              const url = `${window.location.origin}/u/${hero?.username ?? hero?.profileCode ?? ""}`;
+              const text = t("walk.inviteText", {
+                title: quest.title,
+                days: quest.durationDays,
+                url,
+              });
+              if (navigator.share) {
+                try {
+                  await navigator.share({ title: quest.title, text, url });
+                  return;
+                } catch {
+                  /* dismissed */
+                }
+              }
+              await navigator.clipboard?.writeText(text);
+              setInvited(true);
+              setTimeout(() => setInvited(false), 2000);
+            }}
+          >
+            🔗 {invited ? t("walk.inviteCopied") : t("walk.invite")}
+          </Button>
+        </div>
         <div className="mt-2 flex items-center gap-4">
           <Ring
             pct={p.pct}

@@ -72,8 +72,8 @@ export function DeedCard({ quest }: { quest: Quest }) {
       ? quests.find((q) => q.id === echo.questId)?.title
       : null;
 
-  const xp = hero ? deedReward(hero, stage.id, Boolean(hero.fellowshipCode)) : 25;
-  const wis = hero ? wisdomReward(hero) : { xp: 10, wisdom: 15 };
+  const xp = hero ? deedReward(hero) : 25;
+  const wis = wisdomReward();
 
   async function triumph(deedText: string) {
     setBusy(true);

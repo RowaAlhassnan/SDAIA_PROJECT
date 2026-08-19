@@ -1,32 +1,271 @@
 rules_version = '2';
 
 // Deploy with:  firebase deploy --only firestore:rules
+//
+// Scope note: XP is computed on the client, so these rules constrain *shape,
+// size and ownership* — they cannot prove a score was earned. If you need
+// authoritative scoring, move deed writes into a Cloud Function and change the
+// hero rule below to `allow write: if false` for the xp/wisdom fields.
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // A hero's chronicle is private to that hero.
-    match /heroes/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function signedIn() {
+      return request.auth != null;
+    }
 
-      match /{sub=**} {
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // ---------------------------------------------------------------
+    // A hero's chronicle is private to that hero.
+    // ---------------------------------------------------------------
+    match /heroes/{uid} {
+      function validHero(h) {
+        return h.name is string && h.name.size() > 0 && h.name.size() <= 40
+          && h.avatar is string && h.avatar.size() <= 8
+          && h.xp is number && h.xp >= 0
+          && h.wisdom is number && h.wisdom >= 0
+          && h.streak is number && h.streak >= 0
+          && h.badges is list && h.badges.size() <= 100;
+      }
+
+      allow read: if isOwner(uid);
+      allow write: if isOwner(uid) && validHero(request.resource.data);
+
+      match /quests/{questId} {
+        allow read: if isOwner(uid);
+        allow write: if isOwner(uid)
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 80
+          && request.resource.data.durationDays is number
+          && request.resource.data.durationDays >= 1
+          && request.resource.data.durationDays <= 365
+          && request.resource.data.deedsDone is number
+          && request.resource.data.deedsDone >= 0;
+      }
+
+      match /deeds/{deedId} {
+        allow read: if isOwner(uid);
+        // One deed per quest per day: the id is `{questId}__{day}`, so a
+        // repeat write replaces the record rather than forking the chronicle.
+        allow write: if isOwner(uid)
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 300
+          && request.resource.data.outcome in ['triumph', 'wisdom']
+          && request.resource.data.xp is number
+          && request.resource.data.xp >= 0
+          && request.resource.data.xp <= 500
+          && (!('lesson' in request.resource.data)
+              || request.resource.data.lesson.size() <= 400);
+        allow delete: if isOwner(uid);
       }
     }
 
-    // Fellowships are readable by any signed-in hero who knows the code
-    // (the code IS the document id, so guessing it is the barrier).
-    match /fellowships/{code} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null;
+    // ---------------------------------------------------------------
+    // Public profile cards. Readable by any signed-in hero — that is the
+    // point of a friend code. A card carries NO chronicle: no deeds, no
+    // wisdom lessons, no fellowship membership.
+    // ---------------------------------------------------------------
+    match /profiles/{code} {
+      function validCard(c) {
+        return c.uid is string
+          && c.code == code
+          && c.name is string && c.name.size() > 0 && c.name.size() <= 40
+          && c.avatar is string && c.avatar.size() <= 8
+          && c.tagline is string && c.tagline.size() <= 80
+          && c.xp is number && c.xp >= 0
+          && c.quests is list && c.quests.size() <= 6;
+      }
 
-      // A member may only add, update or remove their OWN entry in the
-      // members map — nobody can inflate someone else's XP or kick a rival.
-      allow update: if request.auth != null
-        && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['members'])
-        && request.resource.data.members.diff(resource.data.members)
+      allow read: if signedIn();
+      // A hero may only publish their OWN card, and only at a code they hold.
+      allow create: if isOwner(request.resource.data.uid) && validCard(request.resource.data);
+      allow update: if isOwner(resource.data.uid)
+                    && isOwner(request.resource.data.uid)
+                    && validCard(request.resource.data);
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    // ---------------------------------------------------------------
+    // Friendships. One document per pair, id = the two uids sorted, so a
+    // pair can never be duplicated.
+    // ---------------------------------------------------------------
+    match /friendships/{pairId} {
+      function isMember(data) {
+        return request.auth.uid in data.members;
+      }
+
+      allow read: if signedIn() && isMember(resource.data);
+
+      // Either side may create the pair — knowing a friend code is the
+      // consent, exactly as a fellowship code is.
+      allow create: if signedIn()
+        && isMember(request.resource.data)
+        && request.resource.data.members.size() == 2
+        && request.resource.data.cards.keys().hasOnly(request.resource.data.members);
+
+      // Afterwards each side may refresh ONLY its own card.
+      allow update: if signedIn()
+        && isMember(resource.data)
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.cards.diff(resource.data.cards)
              .affectedKeys().hasOnly([request.auth.uid]);
 
+      // Either friend may end it.
+      allow delete: if signedIn() && isMember(resource.data);
+    }
+
+    // ---------------------------------------------------------------
+    // Username registry. The name IS the document id, and `create` is the
+    // only write allowed — so a name that exists cannot be overwritten, and
+    // two people racing for it cannot both succeed. That is the uniqueness
+    // guarantee; there is no check-then-write gap.
+    // ---------------------------------------------------------------
+    match /usernames/{name} {
+      // Public on purpose: availability has to be checkable before an account
+      // exists. The document holds only the name and its owner's uid — no
+      // friend code, no profile — so there is nothing here worth harvesting.
+      allow read: if true;
+      allow create: if isOwner(request.resource.data.uid)
+        && request.resource.data.username == name
+        && request.resource.data.keys().hasOnly(['username', 'uid', 'at'])
+        && name.matches('^[a-z0-9_]{3,20}$')
+        && !name.matches('^_.*');
+      allow update: if false;
+      // Only the holder may release a name, which happens when they change it.
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    // ---------------------------------------------------------------
+    // Friend requests. Directional: A→B and B→A are separate documents.
+    // ---------------------------------------------------------------
+    match /friend_requests/{id} {
+      allow read: if signedIn()
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      // Only the sender may create one, and only in their own name.
+      allow create: if isOwner(request.resource.data.from)
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && request.resource.data.fromCard.uid == request.auth.uid;
+      allow update: if false;
+      // Either party may clear it: accept, decline or cancel.
+      allow delete: if signedIn()
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    // ---------------------------------------------------------------
+    // Presence. Public to signed-in heroes; only you may beat your own.
+    // ---------------------------------------------------------------
+    match /presence/{uid} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.lastSeen is number;
+    }
+
+    match /typing/{uid} {
+      allow read: if signedIn();
+      allow write: if isOwner(uid);
+    }
+
+    // ---------------------------------------------------------------
+    // Lobby chat. Anyone signed in may speak, in their own name only, and
+    // nobody may rewrite what was said.
+    // ---------------------------------------------------------------
+    match /lobby/{messageId} {
+      allow read: if signedIn();
+      allow create: if isOwner(request.resource.data.from)
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.at is number;
+      allow update, delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // Direct messages. Readable only by the two members.
+    // ---------------------------------------------------------------
+    match /threads/{threadId} {
+      function member(data) { return request.auth.uid in data.members; }
+
+      allow read: if signedIn() && member(resource.data);
+      allow create: if signedIn() && member(request.resource.data)
+        && request.resource.data.members.size() == 2;
+      // Members update the index (last message, own read marker) but may not
+      // change who is in the thread.
+      allow update: if signedIn() && member(resource.data)
+        && request.resource.data.members == resource.data.members;
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if signedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/threads/$(threadId)).data.members;
+        allow create: if isOwner(request.resource.data.from)
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500;
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------------------------------------------------------------
+    // Shared quest sessions. Open to whoever holds the link, capped in size.
+    // ---------------------------------------------------------------
+    match /rooms/{roomId} {
+      allow read: if signedIn();
+      allow create: if isOwner(request.resource.data.hostUid)
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 60
+        && request.resource.data.members.keys().hasOnly([request.auth.uid]);
+      // Joining or leaving touches only your own membership.
+      allow update: if signedIn()
+        && request.resource.data.hostUid == resource.data.hostUid
+        && request.resource.data.members.diff(resource.data.members)
+             .affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.members.size() <= 12;
+      allow delete: if isOwner(resource.data.hostUid);
+
+      match /feed/{eventId} {
+        allow read: if signedIn();
+        allow create: if isOwner(request.resource.data.uid)
+          && request.resource.data.text.size() <= 200;
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------------------------------------------------------------
+    // Fellowships. The six-letter code IS the document id, so knowing the
+    // code is the entry ticket.
+    // ---------------------------------------------------------------
+    match /fellowships/{code} {
+      function onlyTouchesOwnMembership() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['members'])
+            && request.resource.data.members.diff(resource.data.members)
+                 .affectedKeys().hasOnly([request.auth.uid]);
+      }
+
+      function withinSize() {
+        return request.resource.data.members.size() <= 50;
+      }
+
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.code == code
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.motto.size() <= 80
+        // A founder may only put themselves in the company.
+        && request.resource.data.members.keys().hasOnly([request.auth.uid]);
+
+      // Members may add, update or remove ONLY their own entry — nobody can
+      // inflate a rival's XP or kick them off the board.
+      allow update: if signedIn() && onlyTouchesOwnMembership() && withinSize();
+
+      // Fellowships are never destroyed; leaving removes your entry.
       allow delete: if false;
     }
   }
