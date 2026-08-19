@@ -15,12 +15,17 @@ const QuestPlan = z.object({
   why: z.string().describe("One sentence, in the user's own voice, on why it matters"),
 });
 
-const SYSTEM = `You turn a vague intention into one concrete quest for a habit-tracking app.
+const SYSTEM = `You turn a vague intention into one concrete goal someone can finish.
+
+This is not a habit tracker — every goal here has an end. The person will reach a
+last day and be done, so the goal must be something that can actually be
+completed, not something they do forever.
 
 Rules:
 - The title is a goal, not a task list. Measurable, specific, at most 60 characters.
 - Prefer a smaller goal that will actually be finished over an ambitious one.
-- durationDays: 14 for a reset, 30 for a habit, 60-90 for a skill or a long read.
+- durationDays: 14 to reset something, 30 to establish it, 60-90 for a skill
+  or a long read.
 - "why" is written in the user's own voice, first person, one sentence. It is what
   they will read on day nine when they want to stop — make it personal, not generic.
 - Reply entirely in the requested language.

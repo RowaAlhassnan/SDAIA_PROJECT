@@ -1,15 +1,20 @@
 # ✦ You Can · تقدر
 
-**Turn your real goals into a hero's journey.** · **حوّل أهدافك الحقيقية إلى رحلة بطل.**
+### For the goal you keep starting over.
 
-**Fully bilingual — English and Arabic, with real RTL.**
+Name it once — run 5k, learn to sew, finish the book — and it becomes a journey
+with five stages and an actual finish line. Show up and earn XP. Stumble and
+write one honest line about why: your streak survives, and your excuse becomes
+**wisdom** instead of guilt.
 
-You name a goal — lose the weight, learn the language, finish the book. Legendary
-breaks it into the five stages every myth is built from, hands you a deed to do
-today, and pays you XP for walking it. Miss a day and you don't get punished:
-you write down what it taught you and collect **Wisdom** instead.
+Then your friends appear on the same road, walking it beside you.
 
-Built with **Next.js 15 (App Router) + TypeScript + Tailwind v4 + Firebase**.
+**للهدف الذي تبدأه من جديد كل مرة.** سمِّه مرة واحدة، فيصير رحلة من خمس مراحل
+ولها نهاية. احضر واكسب خبرة، وإذا تعثّرت فاكتب سطرًا صادقًا: تتابعك ينجو،
+وعذرك يتحوّل إلى **حكمة** بدل الشعور بالذنب.
+
+`Next.js 15` · `TypeScript` · `Firebase` · `Tailwind v4` · `Gemini`
+· bilingual **EN / AR** with real RTL · **234 tests**
 
 ---
 
