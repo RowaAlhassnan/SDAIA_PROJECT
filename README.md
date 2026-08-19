@@ -1,4 +1,4 @@
-# 🕯️ Legendary · أسطوري
+# ✦ You Can · تقدر
 
 **Turn your real goals into a hero's journey.** · **حوّل أهدافك الحقيقية إلى رحلة بطل.**
 

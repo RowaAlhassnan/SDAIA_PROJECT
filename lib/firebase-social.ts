@@ -1,3 +1,4 @@
+import { log } from "./log";
 import {
   collection,
   deleteDoc,
@@ -74,7 +75,7 @@ export const social = {
     return onSnapshot(
       query(collection(firebaseDb(), "friendships"), where("members", "array-contains", uid)),
       (snap) => cb(snap.docs.map((d) => ({ ...(d.data() as Friendship), id: d.id }))),
-      (e) => console.error("friends stream:", e)
+      (e) => log.error("friends stream:", e)
     );
   },
 
@@ -103,7 +104,7 @@ export const social = {
           seen.set(key, snap.docs.map((d) => ({ ...(d.data() as FriendRequest), id: d.id })));
           emit();
         },
-        (e) => console.error("requests stream:", e)
+        (e) => log.error("requests stream:", e)
       );
     const a = mk("in", "to");
     const b = mk("out", "from");
@@ -170,7 +171,7 @@ export const social = {
           parts.set(i, part);
           emit();
         },
-        (e) => console.error("presence stream:", e)
+        (e) => log.error("presence stream:", e)
       )
     );
     return () => stops.forEach((s) => s());
@@ -186,7 +187,7 @@ export const social = {
     return onSnapshot(
       query(collection(firebaseDb(), "lobby"), orderBy("at", "desc"), limit(CHAT_WINDOW)),
       (snap) => cb(snap.docs.map((d) => d.data() as ChatMessage).reverse()),
-      (e) => console.error("lobby stream:", e)
+      (e) => log.error("lobby stream:", e)
     );
   },
 
@@ -200,7 +201,7 @@ export const social = {
     return onSnapshot(
       collection(firebaseDb(), "typing"),
       (snap) => cb(snap.docs.map((d) => d.data() as { uid: string; name: string; at: number })),
-      (e) => console.error("typing stream:", e)
+      (e) => log.error("typing stream:", e)
     );
   },
 
@@ -230,7 +231,7 @@ export const social = {
     return onSnapshot(
       query(collection(firebaseDb(), "threads"), where("members", "array-contains", uid)),
       (snap) => cb(snap.docs.map((d) => ({ ...(d.data() as DirectThread), id: d.id }))),
-      (e) => console.error("threads stream:", e)
+      (e) => log.error("threads stream:", e)
     );
   },
 
@@ -242,7 +243,7 @@ export const social = {
         limit(CHAT_WINDOW)
       ),
       (snap) => cb(snap.docs.map((d) => d.data() as ChatMessage).reverse()),
-      (e) => console.error("dm stream:", e)
+      (e) => log.error("dm stream:", e)
     );
   },
 
@@ -279,7 +280,7 @@ export const social = {
     return onSnapshot(
       doc(firebaseDb(), "rooms", id),
       (snap) => cb(snap.exists() ? (snap.data() as Room) : null),
-      (e) => console.error("room stream:", e)
+      (e) => log.error("room stream:", e)
     );
   },
 
@@ -291,7 +292,7 @@ export const social = {
     return onSnapshot(
       query(collection(firebaseDb(), "rooms", id, "feed"), orderBy("at", "desc"), limit(FEED_WINDOW)),
       (snap) => cb(snap.docs.map((d) => d.data() as RoomEvent).reverse()),
-      (e) => console.error("feed stream:", e)
+      (e) => log.error("feed stream:", e)
     );
   },
 };

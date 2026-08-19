@@ -13,16 +13,46 @@ import type { QuestCategory } from "@/lib/types";
 const DURATIONS = [14, 21, 30, 60, 90];
 
 function NewQuestForm({ onDone }: { onDone: () => void }) {
-  const { addQuest } = useGame();
-  const { t, tl } = useLang();
+  const { addQuest, callAi } = useGame();
+  const { t, tl, lang } = useLang();
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [why, setWhy] = useState("");
   const [category, setCategory] = useState<QuestCategory>("fitness");
   const [durationDays, setDurationDays] = useState(30);
   const [busy, setBusy] = useState(false);
+  const [rough, setRough] = useState("");
+  const [drafting, setDrafting] = useState(false);
+  const [draftNote, setDraftNote] = useState<string | null>(null);
 
   const plan = stagePlan(durationDays);
+
+  /**
+   * Turns a vague sentence into a filled-in form. Everything it writes stays
+   * editable — this is a first draft, not a decision made for you.
+   */
+  async function draft() {
+    if (rough.trim().length < 3) return;
+    setDrafting(true);
+    setDraftNote(null);
+    const result = await callAi<{
+      title: string;
+      category: QuestCategory;
+      durationDays: number;
+      why: string;
+    }>("/api/quest-plan", { goal: rough, lang });
+    setDrafting(false);
+
+    if (!result?.title) {
+      setDraftNote(t("ai.failed"));
+      return;
+    }
+    setTitle(result.title);
+    setWhy(result.why ?? "");
+    if (result.category in CATEGORIES) setCategory(result.category);
+    if (result.durationDays >= 5) setDurationDays(result.durationDays);
+    setDraftNote(t("ai.drafted"));
+  }
 
   async function submit() {
     setBusy(true);
@@ -38,6 +68,30 @@ function NewQuestForm({ onDone }: { onDone: () => void }) {
           {t("quests.formEyebrow")}
         </p>
         <h2 className="display mt-1 text-xl font-bold">{t("quests.formTitle")}</h2>
+      </div>
+
+      <div className="rounded-xl border border-arcane/30 bg-arcane/[0.06] p-4">
+        <Field label={t("ai.describeLabel")} hint={t("ai.describeHint")}>
+          <input
+            className={inputClass}
+            value={rough}
+            maxLength={300}
+            placeholder={t("ai.describePlaceholder")}
+            onChange={(e) => setRough(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && draft()}
+          />
+        </Field>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Button
+            tone="arcane"
+            className="!py-2 !text-xs"
+            disabled={drafting || rough.trim().length < 3}
+            onClick={draft}
+          >
+            {drafting ? t("ai.drafting") : t("ai.draft")}
+          </Button>
+          {draftNote && <span className="text-xs text-muted">{draftNote}</span>}
+        </div>
       </div>
 
       <Field label={t("quests.goal")} hint={t("quests.goalHint")}>

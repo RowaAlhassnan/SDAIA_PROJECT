@@ -181,6 +181,18 @@ export interface Friendship {
   cards: Record<string, ProfileCard>;
 }
 
+/** A generated map background: a painted image, or a palette to re-colour it. */
+export interface Backdrop {
+  dataUri?: string;
+  theme?: {
+    skyTop: string;
+    skyBottom: string;
+    hillFar: string;
+    hillNear: string;
+    accent: string;
+  };
+}
+
 export interface Fellowship {
   code: string;
   name: string;

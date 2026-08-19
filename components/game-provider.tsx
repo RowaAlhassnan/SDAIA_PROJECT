@@ -1,5 +1,7 @@
 "use client";
 
+import { log } from "@/lib/log";
+
 import {
   createContext,
   useCallback,
@@ -109,6 +111,7 @@ interface GameContextValue {
   addFriendByCode: (code: string) => Promise<"ok" | "notfound" | "self" | "already">;
   removeFriend: (pairId: string) => Promise<void>;
   lookupProfile: (code: string) => Promise<ProfileCard | null>;
+  callAi: <T>(path: string, payload: Record<string, unknown>) => Promise<T | null>;
   signUpWithEmail: (
     email: string,
     password: string,
@@ -166,7 +169,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   /** Never swallow a failed write — the hero needs to know it did not land. */
   const reportError = useCallback(
     (err: unknown, title: string, detail: string) => {
-      console.error(title, err);
+      log.error(title, err);
       push({ kind: "error", icon: "⚠️", title, detail });
     },
     [push]
@@ -218,7 +221,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             if (!cancelled) setFellowship(f);
           }
         } catch (err) {
-          console.error("Failed to open the chronicle:", err);
+          log.error("Failed to open the chronicle:", err);
         } finally {
           if (!cancelled) setReady(true);
         }
@@ -520,7 +523,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     try {
       setFriends(await backend.listFriends(uid));
     } catch (err) {
-      console.error("Could not load friends:", err);
+      log.error("Could not load friends:", err);
     }
   }, [uid]);
 
@@ -781,7 +784,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           ? "free"
           : "taken";
       } catch (err) {
-        console.error("username lookup failed:", err);
+        log.error("username lookup failed:", err);
         return "unknown";
       }
     },
@@ -857,6 +860,31 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  /**
+   * Calls one of our own AI routes with proof of who is asking. Resolves null
+   * on any failure — every caller must have a path that works without AI.
+   */
+  const callAi = useCallback(
+    async <T,>(path: string, payload: Record<string, unknown>): Promise<T | null> => {
+      const backend = backendRef.current;
+      if (!backend) return null;
+      try {
+        const idToken = await backend.idToken();
+        if (!idToken) return null;
+        const res = await fetch(path, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...payload, idToken }),
+        });
+        if (!res.ok) return null;
+        return (await res.json()) as T;
+      } catch {
+        return null;
+      }
+    },
+    []
+  );
+
   const clearAuthError = useCallback(() => setAuthError(null), []);
 
   /** Loads the chronicle a freshly-authenticated uid owns. Linking keeps the
@@ -878,7 +906,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     (err: unknown): boolean => {
       const key = authErrorKey(errorCodeOf(err));
       if (!key) return false; // user dismissed a popup — say nothing
-      console.error("auth:", errorCodeOf(err));
+      log.error("auth:", errorCodeOf(err));
       setAuthError(t(key));
       return true;
     },
@@ -998,6 +1026,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       addFriendByCode,
       removeFriend,
       lookupProfile,
+      callAi,
       signUpWithEmail,
       signInWithEmail,
       sendPasswordReset,
@@ -1039,6 +1068,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       addFriendByCode,
       removeFriend,
       lookupProfile,
+      callAi,
       signUpWithEmail,
       signInWithEmail,
       sendPasswordReset,

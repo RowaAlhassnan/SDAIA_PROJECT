@@ -1,15 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useGame } from "./game-provider";
 import { useLang } from "./language-provider";
-import { Panel } from "./ui";
+import { Button, Panel } from "./ui";
 import { haptic } from "./motion";
+import { getBackend } from "@/lib/store";
 import { questProgress, stageDef } from "@/lib/journey";
 import {
   VIEWBOX as VB,
   allCompanions,
   companionOffset,
+  goalKey,
   lessonOffset,
   matchCompanions,
   placeLandmarks,
@@ -18,7 +20,7 @@ import {
   roadPath,
   roadPoint,
 } from "@/lib/map";
-import type { Quest } from "@/lib/types";
+import type { Backdrop, Quest } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
 /*  Component                                                          */
@@ -31,9 +33,61 @@ type Selection =
   | null;
 
 export function JourneyMap({ quest }: { quest: Quest }) {
-  const { deeds, hero, fellowship, friends } = useGame();
+  const { deeds, hero, fellowship, friends, uid, callAi } = useGame();
   const { t, tl, isRtl } = useLang();
   const [selected, setSelected] = useState<Selection>(null);
+  const [backdrop, setBackdrop] = useState<Backdrop | null>(null);
+  const [painting, setPainting] = useState(false);
+  const [paintError, setPaintError] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  /**
+   * Your own picture wins if you have one; otherwise the road's shared picture
+   * is used. Someone who adopts a road that has already been painted sees it
+   * immediately, and pays nothing.
+   */
+  useEffect(() => {
+    if (!uid) return;
+    let cancelled = false;
+    (async () => {
+      const backend = await getBackend();
+      const own = await backend.getBackdrop(uid, quest.id).catch(() => null);
+      if (cancelled) return;
+      if (own) {
+        setBackdrop(own);
+        return;
+      }
+      const shared = await backend
+        .getSharedBackdrop(goalKey(quest.title))
+        .catch(() => null);
+      if (!cancelled) setBackdrop(shared);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [uid, quest.id, quest.title]);
+
+  async function paint() {
+    if (!uid) return;
+    setPainting(true);
+    setPaintError(false);
+    haptic(12);
+    const result = await callAi<Backdrop>("/api/backdrop", {
+      title: quest.title,
+      category: quest.category,
+    });
+    if (result?.dataUri || result?.theme) {
+      setBackdrop(result);
+      const backend = await getBackend();
+      await backend.putBackdrop(uid, quest.id, result).catch(() => {});
+      // Offer it to everyone else on this road. The rules allow create only,
+      // so this quietly does nothing if somebody painted it first.
+      await backend.putSharedBackdrop(goalKey(quest.title), result).catch(() => {});
+    } else {
+      setPaintError(true);
+    }
+    setPainting(false);
+  }
 
   const prog = questProgress(quest);
   const walkedT = Math.min(1, prog.pct / 100);
@@ -110,7 +164,22 @@ export function JourneyMap({ quest }: { quest: Quest }) {
             {t("map.title")}
           </h2>
         </div>
-        <p className="hidden text-xs text-muted sm:block">{t("map.hint")}</p>
+        <div className="flex flex-col items-end gap-1">
+          <Button
+            tone="ghost"
+            className="!px-3 !py-1.5 !text-xs"
+            disabled={painting}
+            onClick={paint}
+            title={t("ai.paintHint")}
+          >
+            {painting
+              ? t("ai.painting")
+              : backdrop
+                ? `🎨 ${t("ai.repaint")}`
+                : t("ai.paint")}
+          </Button>
+          {paintError && <span className="text-[11px] text-ember">{t("ai.paintFailed")}</span>}
+        </div>
       </div>
 
       <Panel interactive={false} className="!p-0">
@@ -122,8 +191,16 @@ export function JourneyMap({ quest }: { quest: Quest }) {
         >
           <defs>
             <linearGradient id="jm-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1d1439" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#0b0718" stopOpacity="0.95" />
+              <stop
+                offset="0%"
+                stopColor={backdrop?.theme?.skyTop ?? "#1d1439"}
+                stopOpacity="0.9"
+              />
+              <stop
+                offset="100%"
+                stopColor={backdrop?.theme?.skyBottom ?? "#0b0718"}
+                stopOpacity="0.95"
+              />
             </linearGradient>
             <linearGradient
               id="jm-road"
@@ -151,17 +228,58 @@ export function JourneyMap({ quest }: { quest: Quest }) {
 
           <rect width={VB.w} height={VB.h} fill="url(#jm-sky)" />
 
-          {/* distant terrain */}
+          {backdrop?.dataUri && (
+            <>
+              <image
+                href={backdrop.dataUri}
+                x="0"
+                y="0"
+                width={VB.w}
+                height={VB.h}
+                preserveAspectRatio="xMidYMid slice"
+                opacity="0.75"
+              />
+              {/* Enough scrim that the road, labels and markers stay readable,
+                  but light enough that the picture is still the picture. */}
+              <rect width={VB.w} height={VB.h} fill="#07040f" opacity="0.32" />
+              {/* Darker through the middle, where the road runs. */}
+              <rect
+                x="0"
+                y={VB.h * 0.22}
+                width={VB.w}
+                height={VB.h * 0.56}
+                fill="#07040f"
+                opacity="0.22"
+              />
+            </>
+          )}
+
+          {/* distant terrain — only when there is no painting behind it */}
+          {!backdrop?.dataUri && (
+            <>
           <path
             d={`M0 ${VB.h} L0 42 Q 14 32 26 41 T 52 40 T 78 38 T ${VB.w} 43 L ${VB.w} ${VB.h} Z`}
-            fill="#a06bff"
-            opacity="0.07"
+            fill={backdrop?.theme?.hillFar ?? "#a06bff"}
+            opacity={backdrop?.theme ? 0.28 : 0.07}
           />
           <path
             d={`M0 ${VB.h} L0 48 Q 20 40 38 47 T 70 46 T ${VB.w} 49 L ${VB.w} ${VB.h} Z`}
-            fill="#5fd6a5"
-            opacity="0.06"
+            fill={backdrop?.theme?.hillNear ?? "#5fd6a5"}
+            opacity={backdrop?.theme ? 0.34 : 0.06}
           />
+            </>
+          )}
+
+          {backdrop?.theme && (
+            <rect
+              x="0"
+              y={VB.h * 0.52}
+              width={VB.w}
+              height={VB.h * 0.16}
+              fill={backdrop.theme.accent}
+              opacity="0.13"
+            />
+          )}
 
           {/* the road, and the part of it you have actually walked */}
           <path
@@ -370,7 +488,15 @@ export function JourneyMap({ quest }: { quest: Quest }) {
                 onKeyDown={(e) =>
                   e.key === "Enter" && choose({ kind: "companion", id: c.member.id })
                 }
+                onMouseEnter={() => setHovered(c.member.id)}
+                onMouseLeave={() => setHovered((h) => (h === c.member.id ? null : h))}
+                onFocus={() => setHovered(c.member.id)}
+                onBlur={() => setHovered((h) => (h === c.member.id ? null : h))}
               >
+                {/* Native tooltip, for touch-free devices and screen readers. */}
+                <title>
+                  {c.member.name} · {c.quest.title}
+                </title>
                 <line
                   x1={p.x}
                   y1={p.y}
@@ -395,6 +521,65 @@ export function JourneyMap({ quest }: { quest: Quest }) {
               </g>
             );
           })}
+
+          {/* who you are hovering, drawn last so nothing covers it */}
+          {(() => {
+            const c = companions.find((x) => x.member.id === hovered);
+            if (!c) return null;
+            const p = roadPoint(c.t, isRtl);
+            const n = roadNormal(c.t, isRtl);
+            const off = companionOffset(c.lane);
+            const cx = p.x + n.x * off;
+            const cy = p.y + n.y * off;
+
+            const gap = Math.round((c.t - walkedT) * 100);
+            const pace =
+              gap > 0
+                ? t("map.ahead", { n: gap })
+                : gap < 0
+                  ? t("map.behind", { n: -gap })
+                  : t("map.together");
+            const lines = [c.member.name, c.quest.title, pace];
+            const width = Math.min(
+              46,
+              Math.max(20, Math.max(...lines.map((l) => l.length)) * 1.35 + 4)
+            );
+            // Keep the card on the canvas, and above the marker unless that
+            // would run off the top.
+            const bx = Math.max(1, Math.min(VB.w - width - 1, cx - width / 2));
+            const below = cy < 16;
+            const by = below ? cy + 4 : cy - 15.5;
+
+            return (
+              <g className="pointer-events-none">
+                <rect
+                  x={bx}
+                  y={by}
+                  width={width}
+                  height={11.5}
+                  rx="1.6"
+                  fill="#0d0819"
+                  stroke="#2c2150"
+                  strokeWidth="0.3"
+                  opacity="0.97"
+                />
+                <text x={bx + 2} y={by + 4} fontSize="3" fill="#efe6d2" fontWeight="700">
+                  {c.member.avatar} {c.member.name}
+                </text>
+                <text x={bx + 2} y={by + 7.6} fontSize="2.5" fill="#9d93b8">
+                  {c.quest.title.slice(0, 30)}
+                </text>
+                <text
+                  x={bx + 2}
+                  y={by + 10.6}
+                  fontSize="2.5"
+                  fill={gap > 0 ? "#ff7a45" : gap < 0 ? "#5fd6a5" : "#9d93b8"}
+                >
+                  {pace}
+                </text>
+              </g>
+            );
+          })()}
 
           {/* you */}
           {!done && walkedT > 0 && (

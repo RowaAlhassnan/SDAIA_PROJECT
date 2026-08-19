@@ -1,3 +1,4 @@
+import { log } from "./log";
 import {
   EmailAuthProvider,
   createUserWithEmailAndPassword,
@@ -29,6 +30,7 @@ import {
 import type { Account, Backend, HeroBundle } from "./backend";
 import { firebaseAuth, firebaseDb } from "./firebase";
 import type {
+  Backdrop,
   Deed,
   Fellowship,
   FellowshipMember,
@@ -179,6 +181,10 @@ export class FirebaseBackend implements Backend {
     await fbSignOut(firebaseAuth());
   }
 
+  async idToken(): Promise<string | null> {
+    return firebaseAuth().currentUser?.getIdToken() ?? null;
+  }
+
   onAccountChange(cb: (account: Account | null) => void): () => void {
     return onAuthStateChanged(firebaseAuth(), (user) => cb(toAccount(user)));
   }
@@ -300,6 +306,34 @@ export class FirebaseBackend implements Backend {
     await deleteDoc(doc(firebaseDb(), "friendships", id));
   }
 
+  async getBackdrop(uid: string, questId: string): Promise<Backdrop | null> {
+    const snap = await getDoc(doc(firebaseDb(), "heroes", uid, "backdrops", questId));
+    return snap.exists() ? (snap.data() as Backdrop) : null;
+  }
+
+  async putBackdrop(uid: string, questId: string, backdrop: Backdrop): Promise<void> {
+    await setDoc(doc(firebaseDb(), "heroes", uid, "backdrops", questId), {
+      questId,
+      ...backdrop,
+      at: Date.now(),
+    });
+  }
+
+  async getSharedBackdrop(goalKey: string): Promise<Backdrop | null> {
+    const snap = await getDoc(doc(firebaseDb(), "roadArt", goalKey));
+    return snap.exists() ? (snap.data() as Backdrop) : null;
+  }
+
+  async putSharedBackdrop(goalKey: string, backdrop: Backdrop): Promise<void> {
+    // Create-only by rule: the first hero to paint a road sets its picture,
+    // and nobody can overwrite what everyone else already sees.
+    await setDoc(doc(firebaseDb(), "roadArt", goalKey), {
+      goalKey,
+      ...backdrop,
+      at: Date.now(),
+    });
+  }
+
   async getFellowship(code: string) {
     const snap = await getDoc(doc(firebaseDb(), "fellowships", code.toUpperCase()));
     return snap.exists() ? (snap.data() as Fellowship) : null;
@@ -326,7 +360,7 @@ export class FirebaseBackend implements Backend {
       doc(firebaseDb(), "fellowships", code.toUpperCase()),
       (snap) => cb(snap.exists() ? (snap.data() as Fellowship) : null),
       (err) => {
-        console.error("Fellowship stream dropped:", err);
+        log.error("Fellowship stream dropped:", err);
       }
     );
   }

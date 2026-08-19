@@ -26,7 +26,7 @@ export function tx(value: Localized, lang: Lang): string {
 
 export const DICT = {
   /* ---------------- brand & shell ---------------- */
-  "app.name": { en: "LEGENDARY", ar: "أسطوري" },
+  "app.name": { en: "YOU CAN", ar: "تقدر" },
   "app.loading": { en: "OPENING THE CHRONICLE…", ar: "نفتح السجل…" },
   "nav.today": { en: "Today", ar: "اليوم" },
   "nav.quests": { en: "Journeys", ar: "الرحلات" },
@@ -51,8 +51,8 @@ export const DICT = {
   },
   "landing.h1b": { en: "It just has no XP bar yet.", ar: "ينقصها فقط شريط خبرة." },
   "landing.sub": {
-    en: "Name a real goal — lose the weight, learn the language, finish the book. Legendary breaks it into the five stages every myth is made of, and pays you for walking them.",
-    ar: "سمِّ هدفًا حقيقيًا — أنقص الوزن، تعلّم اللغة، أنهِ الكتاب. يقسّم «أسطوري» هدفك إلى المراحل الخمس التي تُصنع منها كل أسطورة، ويكافئك على قطعها.",
+    en: "Name a real goal — lose the weight, learn the language, finish the book. You Can breaks it into the five stages every myth is made of, and pays you for walking them.",
+    ar: "سمِّ هدفًا حقيقيًا — أنقص الوزن، تعلّم اللغة، أنهِ الكتاب. يقسّم «تقدر» هدفك إلى المراحل الخمس التي تُصنع منها كل أسطورة، ويكافئك على قطعها.",
   },
   "landing.ctaReturn": { en: "Return to the road", ar: "عد إلى الطريق" },
   "landing.ctaFellowship": { en: "Join a Fellowship", ar: "انضم إلى رفقة" },
@@ -95,8 +95,8 @@ export const DICT = {
     ar: "اليوم التاسع ليس فشلًا — إنه «تدرّب»، المرحلة الثانية من خمس، تمامًا حيث تقول القصة إنه يجب أن يؤلم. معرفة ذلك هي الحيلة كلها.",
   },
   "landing.footer": {
-    en: "Built with Next.js + Firebase · Legendary",
-    ar: "بُني بـ Next.js و Firebase · أسطوري",
+    en: "Built with Next.js + Firebase · You Can",
+    ar: "بُني بـ Next.js و Firebase · تقدر",
   },
 
   /* ---------------- create hero ---------------- */
@@ -433,6 +433,40 @@ export const DICT = {
   "friends.viewProfile": { en: "View profile", ar: "عرض الملف" },
   "friends.lastSeen": { en: "updated {when}", ar: "حُدّث {when}" },
 
+  /* ---------------- AI assistance ---------------- */
+  "ai.describeLabel": { en: "Describe it in your own words", ar: "صِفه بكلماتك" },
+  "ai.describeHint": {
+    en: "Rough is fine — it will be turned into a concrete goal.",
+    ar: "يكفي وصف تقريبي — سيتحوّل إلى هدف محدّد.",
+  },
+  "ai.describePlaceholder": {
+    en: "I want to get fit but I keep quitting",
+    ar: "أريد أن أصبح رياضيًا لكنني أستسلم دائمًا",
+  },
+  "ai.draft": { en: "✨ Draft my quest", ar: "✨ صُغ رحلتي" },
+  "ai.drafting": { en: "Thinking…", ar: "جارٍ التفكير…" },
+  "ai.drafted": { en: "Drafted — edit anything below.", ar: "جاهز — عدّل ما تشاء بالأسفل." },
+  "ai.failed": {
+    en: "Could not draft that. Fill it in below instead.",
+    ar: "تعذّرت الصياغة. املأ الحقول بالأسفل بدلًا من ذلك.",
+  },
+  "ai.paint": { en: "🎨 Paint this road", ar: "🎨 ارسم هذا الطريق" },
+  "ai.painting": { en: "Painting…", ar: "جارٍ الرسم…" },
+  "ai.repaint": { en: "Repaint", ar: "أعد الرسم" },
+  "ai.paintFailed": { en: "Could not paint it. Try again.", ar: "تعذّر الرسم. حاول مجددًا." },
+  "ai.paintHint": {
+    en: "Give this journey its own landscape, drawn from your goal.",
+    ar: "امنح هذه الرحلة منظرها الخاص، مستوحى من هدفك.",
+  },
+
+  "ai.suggestedEyebrow": { en: "Chosen for you", ar: "مختارة لك" },
+  "ai.suggestedTitle": { en: "Roads that would suit you", ar: "دروب تناسبك" },
+  "ai.matching": { en: "Looking for a good match…", ar: "نبحث عن الأنسب…" },
+  "ai.noMatches": {
+    en: "Nothing that fits you yet — try the full board below.",
+    ar: "لا شيء يناسبك بعد — جرّب اللوحة الكاملة بالأسفل.",
+  },
+
   /* ---------------- open roads ---------------- */
   "roads.eyebrow": { en: "Open roads", ar: "دروب مفتوحة" },
   "roads.title": { en: "Roads everyone is walking", ar: "دروب يسير فيها الجميع" },
@@ -448,8 +482,8 @@ export const DICT = {
   "walk.invite": { en: "Invite a friend to this road", ar: "ادعُ صديقًا إلى هذا الطريق" },
   "walk.inviteShort": { en: "Invite", ar: "دعوة" },
   "walk.inviteText": {
-    en: "I'm walking \"{title}\" on Legendary — {days} days. Walk it with me: {url}",
-    ar: "أسير في «{title}» على «أسطوري» — {days} يومًا. سِر معي: {url}",
+    en: "I'm walking \"{title}\" on You Can — {days} days. Walk it with me: {url}",
+    ar: "أسير في «{title}» على «تقدر» — {days} يومًا. سِر معي: {url}",
   },
   "walk.inviteCopied": { en: "Invitation copied", ar: "نُسخت الدعوة" },
   "walk.adopt": { en: "Walk this too", ar: "سِر فيه أيضًا" },
@@ -774,8 +808,8 @@ export const DICT = {
   "fel.invite": { en: "Invite a friend", ar: "ادعُ صديقًا" },
   "fel.inviteCopied": { en: "Invite link copied", ar: "نُسخ رابط الدعوة" },
   "fel.inviteText": {
-    en: "Walk with me on Legendary. Fellowship code: {code}",
-    ar: "امشِ معي في «أسطوري». رمز الرفقة: {code}",
+    en: "Walk with me on You Can. Fellowship code: {code}",
+    ar: "امشِ معي في «تقدر». رمز الرفقة: {code}",
   },
   "fel.joinPrefilled": {
     en: "You were invited to a fellowship. Tap join.",

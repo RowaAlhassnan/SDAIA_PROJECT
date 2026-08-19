@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Logo } from "@/components/logo";
 import { useGame } from "@/components/game-provider";
 import { LanguageToggle, useLang } from "@/components/language-provider";
 import { Arrow, LinkButton, Panel } from "@/components/ui";
@@ -107,9 +108,7 @@ export default function Landing() {
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:py-16">
       <header className="flex items-center justify-between gap-3">
         <span className="display flex items-center gap-2 text-lg font-bold">
-          <span className="animate-glow" aria-hidden>
-            🕯️
-          </span>
+          <Logo size={30} />
           <span className="gold-text">{t("app.name")}</span>
         </span>
         <div className="flex items-center gap-3">
@@ -214,7 +213,7 @@ export default function Landing() {
             href={hero ? "/dashboard" : "/auth"}
             className="mt-7 px-7 py-3 text-base hover:scale-[1.03]"
           >
-            {hero ? t("landing.ctaReturn") : t("auth.tabIn")} 🕯️
+            {hero ? t("landing.ctaReturn") : t("auth.tabIn")} ✦
           </LinkButton>
         </Panel>
       </Reveal>

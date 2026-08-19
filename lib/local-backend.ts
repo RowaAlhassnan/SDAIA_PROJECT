@@ -1,5 +1,6 @@
 import type { Account, Backend, HeroBundle } from "./backend";
 import type {
+  Backdrop,
   Deed,
   Fellowship,
   FellowshipMember,
@@ -198,6 +199,11 @@ export class LocalBackend implements Backend {
     return uid;
   }
 
+  /** No identity provider offline, so the AI routes stay closed in dev. */
+  async idToken(): Promise<string | null> {
+    return null;
+  }
+
   onAccountChange(cb: (account: Account | null) => void): () => void {
     // No identity provider offline — stand in for one so development still
     // works. Reachable only via NEXT_PUBLIC_ALLOW_LOCAL_DEV.
@@ -340,6 +346,22 @@ export class LocalBackend implements Backend {
       K.friends(uid),
       read<Friendship[]>(K.friends(uid), []).filter((f) => f.id !== id)
     );
+  }
+
+  async getBackdrop(uid: string, questId: string): Promise<Backdrop | null> {
+    return read<Backdrop | null>(`lq:${uid}:backdrop:${questId}`, null);
+  }
+
+  async putBackdrop(uid: string, questId: string, backdrop: Backdrop): Promise<void> {
+    write(`lq:${uid}:backdrop:${questId}`, backdrop);
+  }
+
+  async getSharedBackdrop(goalKey: string): Promise<Backdrop | null> {
+    return read<Backdrop | null>(`lq:roadart:${goalKey}`, null);
+  }
+
+  async putSharedBackdrop(goalKey: string, backdrop: Backdrop): Promise<void> {
+    write(`lq:roadart:${goalKey}`, backdrop);
   }
 
   async getFellowship(code: string) {

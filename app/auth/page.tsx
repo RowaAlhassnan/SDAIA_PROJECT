@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
+import { Logo } from "@/components/logo";
 import { useGame } from "@/components/game-provider";
 import { LanguageToggle, useLang } from "@/components/language-provider";
 import { Button, Field, Panel, inputClass, inputErrorClass } from "@/components/ui";
@@ -154,7 +155,7 @@ function AuthInner() {
     <div className="mx-auto w-full max-w-md px-4 py-10 sm:py-14">
       <div className="flex items-center justify-between">
         <Link href="/" className="display flex items-center gap-2 text-base font-bold">
-          <span aria-hidden>🕯️</span>
+          <Logo size={26} />
           <span className="gold-text">{t("app.name")}</span>
         </Link>
         <LanguageToggle />

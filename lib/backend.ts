@@ -7,6 +7,7 @@ import type {
   FriendRequest,
   Friendship,
   Hero,
+  Backdrop,
   Presence,
   ProfileCard,
   Quest,
@@ -49,6 +50,8 @@ export interface Backend {
   /** Removes the auth user and their chronicle. Requires a recent sign-in. */
   deleteAccount?(uid: string): Promise<void>;
   signOut(): Promise<void>;
+  /** A short-lived token proving who the caller is, for our own API routes. */
+  idToken(): Promise<string | null>;
   /** Fires immediately with the current account, then on every change. */
   onAccountChange(cb: (account: Account | null) => void): () => void;
 
@@ -56,6 +59,15 @@ export interface Backend {
   putHero(uid: string, hero: Hero): Promise<void>;
   putQuest(uid: string, quest: Quest): Promise<void>;
   putDeed(uid: string, deed: Deed): Promise<void>;
+  /** Generated map backdrops, kept apart so quest reads stay small. */
+  getBackdrop(uid: string, questId: string): Promise<Backdrop | null>;
+  putBackdrop(uid: string, questId: string, backdrop: Backdrop): Promise<void>;
+  /**
+   * Backdrops shared by goal. Generated once for a road and reused by everyone
+   * walking it, so a picture is paid for once rather than per hero.
+   */
+  getSharedBackdrop(goalKey: string): Promise<Backdrop | null>;
+  putSharedBackdrop(goalKey: string, backdrop: Backdrop): Promise<void>;
 
   /* --- public profiles & friends --- */
   /** Looks a hero up by their friend code. */

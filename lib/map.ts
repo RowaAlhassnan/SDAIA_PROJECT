@@ -125,6 +125,19 @@ export function companionOffset(lane: number): number {
   return side * (2.6 + rank * 2.4);
 }
 
+/**
+ * A document id for a goal, so everyone walking the same road shares one
+ * generated picture. Derived from the title alone — two people who adopt the
+ * same road land on the same key without coordinating.
+ */
+export function goalKey(title: string): string {
+  const slug = normalizeTitle(title)
+    .replace(/[^a-z0-9\u0600-\u06FF]+/gi, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 100);
+  return slug || "unnamed";
+}
+
 export function normalizeTitle(title: string): string {
   return title.trim().toLowerCase().replace(/\s+/g, " ");
 }

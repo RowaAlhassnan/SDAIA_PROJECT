@@ -10,10 +10,14 @@
     "test": "tsc lib/journey.ts lib/i18n.ts lib/map.ts lib/auth.ts lib/profile.ts lib/social.ts lib/username.ts --outDir .engine-out --module commonjs --target es2020 --skipLibCheck && node scripts/engine-check.cjs"
   },
   "dependencies": {
+    "@google/genai": "^2.17.1",
     "firebase": "^12.17.1",
     "next": "15.5.23",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.3",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -26,5 +30,5 @@
     "tailwindcss": "^4",
     "typescript": "^5"
   },
-  "description": "Turn your goals into a hero's journey \u2014 XP, badges, wisdom lessons and fellowships."
+  "description": "Turn your goals into a hero's journey — XP, badges, wisdom lessons and fellowships."
 }

@@ -32,9 +32,9 @@ const cairo = Cairo({
 });
 
 export const metadata: Metadata = {
-  title: "Legendary — turn your life into a hero's journey | أسطوري",
+  title: "You Can — turn your life into a hero's journey | تقدر",
   description:
-    "Set a real goal. The app breaks it into the five stages of the hero's journey, pays you XP and badges for showing up, and turns every stumble into a wisdom lesson. Bring friends into a Fellowship and fight for Hero of the Week. — متوفر بالعربية.",
+    "You Can. Set a real goal, and the app breaks it into the five stages of the hero's journey, pays you XP and badges for showing up, and turns every stumble into a wisdom lesson. Bring friends into a Fellowship and fight for Hero of the Week. — متوفر بالعربية.",
 };
 
 export const viewport: Viewport = {

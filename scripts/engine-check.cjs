@@ -245,6 +245,17 @@ ok(lm.every((l, i) => i === 0 || l.t > lm[i - 1].t), "landmarks run in order alo
 ok(lm.every((l) => l.t > 0 && l.t < 1), "no landmark sits on top of the start or the end");
 ok(Math.abs(lm[0].t - 0.05) < 1e-9, "a landmark sits at the middle of its own stretch");
 
+// --- shared road art keys ------------------------------------------------
+ok(M.goalKey("Run 5k without stopping") === M.goalKey("  RUN 5K WITHOUT STOPPING  "),
+  "two heroes typing the same goal share one picture");
+ok(M.goalKey("Run 5k") !== M.goalKey("Read 20 books"), "different goals get different pictures");
+ok(!M.goalKey("a/b/c").includes("/"), "a goal with slashes is still a safe document id");
+ok(M.goalKey("!!!").length > 0, "a goal of pure punctuation still yields a key");
+ok(M.goalKey("x".repeat(400)).length <= 100, "an over-long goal is trimmed to a usable id");
+ok(M.goalKey("تعلم الخياطة") === M.goalKey("  تعلم الخياطة  "),
+  "Arabic goals key consistently and are not stripped away");
+ok(M.goalKey("Learn to sew") === M.goalKey("learn to sew"), "case never splits a road in two");
+
 // --- companions on the same road ---------------------------------------
 const mem = (id, quests) => ({ id, name: id, avatar: "🦊", archetype: "ranger",
   xp: 100, wisdom: 0, streak: 0, deeds: 5, quests });
