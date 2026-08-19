@@ -79,14 +79,14 @@ ok(J.deedReward.length === 1 && J.wisdomReward.length === 0,
 
 // badges: nothing unlocks on an empty chronicle, everything is reachable
 const blank = { hero: { xp: 0, wisdom: 0, streak: 0, bestStreak: 0, badges: [], resilience: 0 },
-  quests: [], deeds: [], inFellowship: false };
+  quests: [], deeds: [], hasFriends: false };
 ok(J.evaluateBadges(blank).length === 0, "fresh hero has no badges");
 const maxed = {
   hero: { xp: 999999, wisdom: 500, streak: 40, bestStreak: 40, badges: [], resilience: 20 },
   quests: [{ ...q, deedsDone: 30, completedAt: 1 }, { ...q, id: "q2", deedsDone: 4, completedAt: null }, { ...q, id: "q3", deedsDone: 1, completedAt: null }],
   deeds: Array.from({ length: 120 }, (_, i) => ({ id: "d" + i, questId: "q1", day: "2026-01-01",
     text: "x", stage: "trials", outcome: i % 2 ? "triumph" : "wisdom", xp: 25, at: i })),
-  inFellowship: true,
+  hasFriends: true,
 };
 const all = J.evaluateBadges(maxed);
 ok(all.length === J.BADGES.length, `every badge is reachable (${all.length}/${J.BADGES.length})`);
@@ -437,14 +437,13 @@ ok(P.otherMember(fs[0], "me") === "old", "the other member is found");
 ok(P.sortFriendCards([{ id: "x", members: ["me", "ghost"], createdAt: 1, cards: {} }], "me").length === 0,
   "a friendship with no card for the other side is skipped, not crashed");
 
-// map integration: friends and fellowship members merge without duplicates
+// map integration: friends become companions, with nobody counted twice
 const asMembers = M.friendsAsMembers(fs, "me");
 ok(asMembers.length === 2 && asMembers.every((m) => m.quests.length === 1),
   "friends convert into map companions, quests intact");
-const merged = M.allCompanions(
-  [{ id: "new", name: "Dup", avatar: "🐺", archetype: "sage", xp: 1, wisdom: 0, streak: 0, deeds: 0 }],
-  fs, "me");
-ok(merged.length === 2, "someone who is both a friend and a fellowship member appears once");
+const merged = M.allCompanions(fs, "me");
+ok(merged.length === 2, "every friendship yields exactly one companion, never a duplicate");
+ok(merged.every((m) => m.id !== "me"), "you never appear as your own companion on the map");
 
 // --- presence, chat, requests, rooms -------------------------------------
 const S = require("../.engine-out/social.js");

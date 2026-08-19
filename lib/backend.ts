@@ -2,8 +2,6 @@ import type {
   ChatMessage,
   Deed,
   DirectThread,
-  Fellowship,
-  FellowshipMember,
   FriendRequest,
   Friendship,
   Hero,
@@ -125,13 +123,4 @@ export interface Backend {
   /** Refreshes your own card inside one friendship, so friends see you move. */
   updateFriendCard(pairId: string, card: ProfileCard): Promise<void>;
 
-  getFellowship(code: string): Promise<Fellowship | null>;
-  createFellowship(f: Fellowship): Promise<void>;
-  upsertMember(code: string, member: FellowshipMember): Promise<void>;
-  removeMember(code: string, memberId: string): Promise<void>;
-  /** Live fellowship updates, so companions move on the map as they walk. */
-  subscribeFellowship(
-    code: string,
-    cb: (f: Fellowship | null) => void
-  ): () => void;
 }

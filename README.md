@@ -16,7 +16,7 @@ Then your friends appear on the same road, walking it beside you.
 إلى **حكمة** بدل الشعور بالذنب.
 
 `Next.js 15` · `TypeScript` · `Firebase` · `Tailwind v4` · `Gemini`
-**·** bilingual **EN / AR** with real RTL **·** **234 tests**
+**·** bilingual **EN / AR** with real RTL **·** **235 tests**
 
 </div>
 
@@ -31,10 +31,10 @@ Then your friends appear on the same road, walking it beside you.
 | [📖 Where failing pays](#-where-failing-pays) | The mechanic the whole app is built on |
 | [🤝 People](#-people) | Friends, presence, chat, shared sessions |
 | [🤖 AI features](#-ai-features) | Goal drafting, matchmaking, painted maps |
-| [🌍 Arabic & RTL](#-arabic--rtl) | 468 strings, both languages, mirrored |
+| [🌍 Arabic & RTL](#-arabic--rtl) | 431 strings, both languages, mirrored |
 | [🔒 Security](#-security) | Rules, auth, what is public and what is not |
 | [🧱 Architecture](#-architecture) | How the pieces fit |
-| [🧪 Tests](#-tests) | What the 234 checks actually prove |
+| [🧪 Tests](#-tests) | What the 235 checks actually prove |
 
 ---
 
@@ -43,13 +43,27 @@ Then your friends appear on the same road, walking it beside you.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 234 checks, no network needed
+npm test           # 235 checks, no network needed
 npm run build      # production build
 ```
 
 **Firebase is required** — an account is required to play, and there is no guest
-path. See **[SETUP.md](./SETUP.md)** for the ten-minute setup, or set
-`NEXT_PUBLIC_ALLOW_LOCAL_DEV=true` for an offline development session.
+path. See **[SETUP.md](./SETUP.md)** for the ten-minute setup.
+
+### Environment
+
+Copy `.env.local.example` to `.env.local`. Only the Firebase block is required.
+
+| Variable | Needed for |
+| --- | --- |
+| `NEXT_PUBLIC_FIREBASE_*` (6) | **Required.** Auth and the database |
+| `GOOGLE_AI_API_KEY` | Goal drafting, road matching, map palettes. Free tier is enough |
+| `OPENROUTER_API_KEY` | Painted map backdrops. Optional — without it you get a palette |
+| `NEXT_PUBLIC_ALLOW_LOCAL_DEV` | An offline session with no Firebase at all |
+| `NEXT_PUBLIC_DEBUG` | Diagnostics in the console. Off by default |
+
+Nothing breaks when the optional ones are missing — the features that need them
+simply do not render.
 
 ---
 
@@ -61,11 +75,11 @@ Every goal is split by weight, so a 30-day journey becomes 3 / 9 / 6 / 9 / 3 day
 
 | Stage | | What it makes you do |
 | --- | --- | --- |
-| **Commit** | 🕯️ | Say it out loud. Write down *why*, before day nine erases the reason |
-| **Practice** | 🗺️ | Unglamorous repetition. Where most journeys quietly end |
-| **Learn** | 🔮 | Stop improvising — steal the map from someone who walked it |
-| **Push Through** | 🐉 | The thing you have been avoiding. Every dragon has your face |
-| **Finish** | 👑 | Teach it, publish it, hand the fire to someone else |
+| **Commit** | 🕯️ | Decide it is real and write down *why* — on day nine you will not remember |
+| **Practice** | 🗺️ | The longest stretch. Same thing, most days. Where most goals quietly die |
+| **Learn** | 🔮 | Stop guessing. Copy someone who has already done it |
+| **Push Through** | 🐉 | Do the piece you have been putting off, on the day you least feel like it |
+| **Finish** | 👑 | Show it works without the countdown. Teach it, share it, decide what is next |
 
 The daily deed is generated from **category × current stage**, seeded by quest id
 and date — stable all day, different tomorrow, and it never repeats twice in a week.
@@ -141,7 +155,6 @@ tomorrow instead of nagging with the same note forever.
 | **Lobby** | Group chat with persisted history and typing indicators |
 | **Messages** | Direct messages, unread banners, offline delivery |
 | **Sessions** | Shared quest rooms, up to 12, with a live feed of who did what |
-| **Fellowships** | Six-letter code, shared leaderboard, three weekly crowns |
 
 ### Walking the same road
 
@@ -248,7 +261,7 @@ to about **35 KB** regardless of what came back.
 
 Tap **EN / ع**. The whole app flips — layout, fonts and every string.
 
-**468 interface strings** plus all game content: five stages and their narration,
+**431 interface strings** plus all game content: five stages and their narration,
 15 level titles, 15 badges, 6 categories with their dragons, and all 52 daily deed
 templates. Nothing falls back to English.
 
@@ -296,10 +309,10 @@ roadArt/{goalKey}            shared, create-only
 A profile card **never** carries the chronicle. There is a test asserting it
 contains none of those fields, so a future edit cannot quietly leak them.
 
-`firestore.rules` (299 lines, 18 collections) validates shape as well as ownership:
-hero names, quest lengths, deed text and XP all have enforced bounds; a fellowship
-member can edit only their own entry; a username can be created but never
-overwritten.
+`firestore.rules` (265 lines, 16 collections) validates shape as well as ownership:
+hero names, quest lengths, deed text and XP all have enforced bounds; a friend
+request can only be created by its sender; a username can be created but never
+overwritten; shared road art can be created but never rewritten.
 
 **Known limit:** XP is computed on the client. The rules bound it per deed but
 cannot prove it was earned. For a leaderboard with real stakes, move deed writes
@@ -318,7 +331,7 @@ lib/
   profile.ts      public cards, friendship pairing
   username.ts     normalisation, reserved names, code vs handle
   auth.ts         password policy, enumeration-safe error mapping
-  i18n.ts         468 interface strings, both languages
+  i18n.ts         431 interface strings, both languages
   ai.ts           provider adapter — Gemini text, OpenRouter images
   backend.ts      ONE storage interface…
     firebase-backend.ts + firebase-social.ts    …Firestore
@@ -333,21 +346,25 @@ components/
 app/api/                quest-plan · match-roads · backdrop
 ```
 
-Two decisions carry most of the weight:
+Three decisions carry most of the weight:
 
 **The engine is React-free**, so `npm test` exercises it directly in Node — no
 component rendering, no mocking.
 
 **One `Backend` interface, two implementations.** Firestore and localStorage. The
-UI, the engine and all 234 tests are identical either way, which is also what makes
+UI, the engine and all 235 tests are identical either way, which is also what makes
 a third implementation (Postgres, Supabase) a bounded job rather than a rewrite.
+
+**Failures surface in the interface, never only in the console.** A failed save is
+a red toast, a rejected password is inline on the field. `lib/log.ts` gates the
+developer diagnostics so the console stays clean without anything being swallowed.
 
 ---
 
 ## 🧪 Tests
 
 ```bash
-npm test        # 234 checks
+npm test        # 235 checks
 ```
 
 Not coverage theatre — each one pins a rule that would otherwise break silently:
@@ -376,7 +393,8 @@ dropped from an Arabic translation and a blocklist that let `password1234` throu
 - **The sealed letter** — write to your future self at the Learn stage; it opens on
   the completion screen, inside the confetti
 - **The Shadow** — race your own past pace, replayed from `deeds` timestamps
-- **Fellowship raids** — a shared enemy, so strong members pull weak ones up
+- **Group challenges** — a shared target several friends chase together, so the
+  ones ahead have a reason to pull the others up
 - **Moderation** — a classifier pass on titles and chat before public display
 - **More languages** — `Lang` is a union and `Localized` a two-key object; adding a
   third is a type error the compiler walks you through

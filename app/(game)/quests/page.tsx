@@ -84,7 +84,7 @@ function NewQuestForm({ onDone }: { onDone: () => void }) {
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Button
             tone="arcane"
-            className="!py-2 !text-xs"
+            className="!px-4 !py-2 !text-sm"
             disabled={drafting || rough.trim().length < 3}
             onClick={draft}
           >
@@ -225,7 +225,7 @@ function QuestsInner() {
           !creating && (
             <Button
               tone="gold"
-              className="!px-3 !py-1.5 !text-xs"
+              className="!px-4 !py-2 !text-sm"
               onClick={() => setCreating(true)}
             >
               {t("quests.new")}

@@ -30,7 +30,6 @@ export const DICT = {
   "app.loading": { en: "OPENING THE CHRONICLE…", ar: "نفتح السجل…" },
   "nav.today": { en: "Today", ar: "اليوم" },
   "nav.quests": { en: "Journeys", ar: "الرحلات" },
-  "nav.fellowship": { en: "Fellowship", ar: "الرفقة" },
   "nav.hall": { en: "Hall", ar: "القاعة" },
   "shell.level": { en: "Lv.{n} · {title}", ar: "م.{n} · {title}" },
   "shell.xpTotal": { en: "{n} XP", ar: "{n} خبرة" },
@@ -39,8 +38,6 @@ export const DICT = {
   "shell.max": { en: "MAX", ar: "الأقصى" },
   "shell.streakTip": { en: "Deed streak", ar: "تتابع الأفعال" },
   "shell.wisdomTip": { en: "Wisdom gathered from stumbles", ar: "حكمة جُمعت من التعثّر" },
-  "shell.firebase": { en: "☁️ firebase", ar: "☁️ فايربيس" },
-  "shell.local": { en: "💾 local save", ar: "💾 حفظ محلي" },
   "shell.langTip": { en: "Switch language", ar: "تبديل اللغة" },
 
   /* ---------------- landing ---------------- */
@@ -55,7 +52,6 @@ export const DICT = {
     ar: "سمِّ هدفًا حقيقيًا — أنقص الوزن، تعلّم اللغة، أنهِ الكتاب. يقسّم «تقدر» هدفك إلى المراحل الخمس التي تُصنع منها كل أسطورة، ويكافئك على قطعها.",
   },
   "landing.ctaReturn": { en: "Return to the road", ar: "عد إلى الطريق" },
-  "landing.ctaFellowship": { en: "Join a Fellowship", ar: "انضم إلى رفقة" },
   "landing.note": {
     en: "Free to join. Your chronicle is saved to your account, so it follows you to any device.",
     ar: "الانضمام مجاني. يُحفظ سجلّك في حسابك، فيتبعك إلى أي جهاز.",
@@ -81,10 +77,10 @@ export const DICT = {
     en: "Stage four makes you do the exact thing you have been avoiding. Every journey has a dragon, and it usually has your face.",
     ar: "المرحلة الرابعة تجبرك على فعل ما كنت تتجنّبه بالضبط. لكل رحلة تنين، وغالبًا ما يحمل وجهك.",
   },
-  "landing.f4.title": { en: "Fellowships", ar: "الرفقة" },
+  "landing.f4.title": { en: "Walk it with people", ar: "سِر مع الآخرين" },
   "landing.f4.body": {
-    en: "Six-letter code, and your friends are in. Live leaderboard, weekly Hero of the Week, and nowhere to hide when you slack.",
-    ar: "ستة أحرف ويدخل أصدقاؤك. لوحة ترتيب حيّة، وبطل الأسبوع، ولا مكان تختبئ فيه حين تتكاسل.",
+    en: "Add a friend by @username and they appear on your map, walking their own road. Adopt each other's goals and see who is ahead.",
+    ar: "أضف صديقًا باسم المستخدم فيظهر على خريطتك، يسير دربه الخاص. تبنّيا أهداف بعضكما وشاهد من المتقدّم.",
   },
   "landing.closeTitle": {
     en: "Most people quit on day nine.",
@@ -94,9 +90,22 @@ export const DICT = {
     en: "Day nine is not failure — it is Practice, stage two of five, exactly where the story says it should hurt. Knowing that is the whole trick.",
     ar: "اليوم التاسع ليس فشلًا — إنه «تدرّب»، المرحلة الثانية من خمس، تمامًا حيث تقول القصة إنه يجب أن يؤلم. معرفة ذلك هي الحيلة كلها.",
   },
-  "landing.footer": {
-    en: "Built with Next.js + Firebase · You Can",
-    ar: "بُني بـ Next.js و Firebase · تقدر",
+  "foot.0": {
+    en: "You reached the bottom of the page. That counts. +1 XP.",
+    ar: "وصلت إلى نهاية الصفحة. هذا يُحتسب. +1 خبرة.",
+  },
+  "foot.1": { en: "Day nine is watching.", ar: "اليوم التاسع يراقبك." },
+  "foot.2": {
+    en: "No streaks were harmed making this. A few were. We wrote it down.",
+    ar: "لم تُؤذَ أي تتابعات في صنع هذا. حسنًا، بعضها. وقد دوّنّاها.",
+  },
+  "foot.3": {
+    en: "Built by someone who kept meaning to sleep before midnight.",
+    ar: "صنعه شخص ظلّ ينوي أن ينام قبل منتصف الليل.",
+  },
+  "foot.4": {
+    en: "Still here? Your goal isn't going to start itself.",
+    ar: "ما زلت هنا؟ هدفك لن يبدأ بنفسه.",
   },
 
   /* ---------------- create hero ---------------- */
@@ -536,8 +545,8 @@ export const DICT = {
   "map.behind": { en: "{n}% behind you", ar: "متأخّر عنك بـ {n}%" },
   "map.together": { en: "level with you", ar: "في نفس موضعك" },
   "map.noCompanions": {
-    en: "Nobody else is on this road yet. Share your fellowship code.",
-    ar: "لا أحد معك على هذا الطريق بعد. شارك رمز رفقتك.",
+    en: "Nobody else is on this road yet. Share your @username.",
+    ar: "لا أحد معك على هذا الطريق بعد. شارك اسم المستخدم الخاص بك.",
   },
 
   /* ---------------- echoes ---------------- */
@@ -555,56 +564,6 @@ export const DICT = {
   "echo.monthsN": { en: "{n} months ago", ar: "قبل {n} أشهر" },
   "echo.monthsMany": { en: "{n} months ago", ar: "قبل {n} شهرًا" },
 
-  /* ---------------- fellowship ---------------- */
-  "fel.eyebrow": { en: "Group journey", ar: "رحلة جماعية" },
-  "fel.title": { en: "No one walks it alone", ar: "لا أحد يسير وحده" },
-  "fel.body": {
-    en: "A Fellowship is a shared road. Everyone keeps their own quests, but the XP lands on one standings board — and there is nowhere to hide when you skip a week. Six letters is all it takes to pull a friend in.",
-    ar: "الرفقة درب مشترك. كل واحد يحتفظ بمهامه، لكن الخبرة تُجمع على لوحة ترتيب واحدة — ولا مكان تختبئ فيه حين تتغيّب أسبوعًا. ستة أحرف تكفي لجذب صديق.",
-  },
-  "fel.localNote": {
-    en: "Running on local save: your company is seeded with four rival heroes so the board is alive. Add Firebase keys to play with real friends.",
-    ar: "أنت على الحفظ المحلي: رفقتك مزوّدة بأربعة أبطال منافسين حتى تكون اللوحة حيّة. أضف مفاتيح Firebase للعب مع أصدقاء حقيقيين.",
-  },
-  "fel.tabJoin": { en: "Join with a code", ar: "انضم برمز" },
-  "fel.tabFound": { en: "Found a company", ar: "أسّس رفقة" },
-  "fel.codeLabel": { en: "Fellowship code", ar: "رمز الرفقة" },
-  "fel.codeHint": {
-    en: "Six letters and numbers, e.g. K7RQ2M",
-    ar: "ستة أحرف وأرقام، مثل K7RQ2M",
-  },
-  "fel.codeError": {
-    en: "No company answers to that code. Check the letters.",
-    ar: "لا رفقة بهذا الرمز. راجع الحروف.",
-  },
-  "fel.join": { en: "🤝 Join the company", ar: "🤝 انضم إلى الرفقة" },
-  "fel.nameLabel": { en: "Company name", ar: "اسم الرفقة" },
-  "fel.namePlaceholder": { en: "The Dawn Riders", ar: "فرسان الفجر" },
-  "fel.mottoLabel": { en: "Motto", ar: "الشعار" },
-  "fel.mottoHint": {
-    en: "Optional. Make it slightly too dramatic.",
-    ar: "اختياري. اجعله دراميًا أكثر من اللازم قليلًا.",
-  },
-  "fel.mottoPlaceholder": {
-    en: "We rise before the excuses do.",
-    ar: "ننهض قبل أن تنهض الأعذار.",
-  },
-  "fel.found": { en: "⚔️ Raise the banner", ar: "⚔️ ارفع الراية" },
-  "fel.copyHint": { en: "Tap the code to copy it.", ar: "اضغط الرمز لنسخه." },
-  "fel.copied": { en: "Copied — send it to a friend.", ar: "نُسخ — أرسله إلى صديق." },
-  "fel.crownXp": { en: "Hero of the Week", ar: "بطل الأسبوع" },
-  "fel.crownXpNote": { en: "most experience earned", ar: "الأكثر خبرة" },
-  "fel.crownStreak": { en: "Flame Keeper", ar: "حارس الشعلة" },
-  "fel.crownStreakNote": { en: "longest unbroken streak", ar: "أطول تتابع متصل" },
-  "fel.crownWisdom": { en: "Sage of the Company", ar: "حكيم الرفقة" },
-  "fel.crownWisdomNote": { en: "most wisdom gathered", ar: "الأكثر حكمة" },
-  "fel.summary": {
-    en: "{n} heroes · {xp} XP · {deeds} deeds together",
-    ar: "{n} أبطال · {xp} خبرة · {deeds} فعلًا معًا",
-  },
-  "fel.standings": { en: "Standings", ar: "الترتيب" },
-  "fel.rival": { en: "rival", ar: "منافس" },
-  "fel.leave": { en: "Leave the fellowship", ar: "غادر الرفقة" },
 
   /* ---------------- hall ---------------- */
   "hall.badgesEyebrow": { en: "Trophy hall", ar: "قاعة الكؤوس" },
@@ -805,20 +764,6 @@ export const DICT = {
   },
 
   /* ---------------- invites ---------------- */
-  "fel.invite": { en: "Invite a friend", ar: "ادعُ صديقًا" },
-  "fel.inviteCopied": { en: "Invite link copied", ar: "نُسخ رابط الدعوة" },
-  "fel.inviteText": {
-    en: "Walk with me on You Can. Fellowship code: {code}",
-    ar: "امشِ معي في «تقدر». رمز الرفقة: {code}",
-  },
-  "fel.joinPrefilled": {
-    en: "You were invited to a fellowship. Tap join.",
-    ar: "لقد دُعيت إلى رفقة. اضغط انضمام.",
-  },
-  "fel.codeInvalid": {
-    en: "That code is not the right shape — six letters and numbers.",
-    ar: "هذا الرمز غير صحيح — ستة أحرف وأرقام.",
-  },
 
   /* ---------------- toasts ---------------- */
   "toast.wisdomTitle": { en: "+{n} Wisdom", ar: "+{n} حكمة" },
@@ -843,16 +788,6 @@ export const DICT = {
   "toast.questNewBody": {
     en: "“{title}” — {days} days to the elixir.",
     ar: "«{title}» — {days} يومًا حتى الإكسير.",
-  },
-  "toast.felFoundedTitle": { en: "Fellowship founded", ar: "تأسّست الرفقة" },
-  "toast.felFoundedBody": {
-    en: "Share the code {code} — no one walks this alone.",
-    ar: "شارك الرمز {code} — لا أحد يسير وحده.",
-  },
-  "toast.felJoinedTitle": { en: "Joined {name}", ar: "انضممت إلى {name}" },
-  "toast.felJoinedBody": {
-    en: "Your XP now counts toward the company standings.",
-    ar: "خبرتك تُحتسب الآن في ترتيب الرفقة.",
   },
 
   /* ---------------- greetings ---------------- */

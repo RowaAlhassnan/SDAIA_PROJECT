@@ -57,7 +57,7 @@ export default function QuestDetail() {
           </Link>
           <Button
             tone="ghost"
-            className="!px-3 !py-1.5 !text-xs"
+            className="!px-3.5 !py-2 !text-sm"
             onClick={async () => {
               // The invitation points at your profile, where the quest is
               // listed with a "walk this too" button.
@@ -171,7 +171,7 @@ export default function QuestDetail() {
         <section className="pt-2">
           <Button
             tone="ghost"
-            className="!text-xs"
+            className="!px-3.5 !py-2 !text-sm"
             onClick={async () => {
               await archiveQuest(quest.id);
               router.push("/quests");

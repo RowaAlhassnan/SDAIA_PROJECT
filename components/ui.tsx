@@ -7,18 +7,18 @@ import { CountUp, haptic } from "./motion";
 type ButtonTone = "gold" | "ghost" | "sage" | "ember" | "arcane";
 
 const TONE: Record<ButtonTone, string> = {
-  gold: "bg-gradient-to-b from-[#ffe1a0] to-[#e0a833] text-[#2b1c02] border-[#f0c25e] hover:from-[#fff0c8] hover:to-[#efc357] shadow-[0_10px_28px_-14px_rgba(245,196,81,0.9)] hover:shadow-[0_16px_34px_-14px_rgba(245,196,81,1)]",
+  gold: "bg-gradient-to-b from-[#ffe1a0] to-[#e0a833] text-black border-[#f0c25e] hover:from-[#fff0c8] hover:to-[#efc357] shadow-[0_10px_28px_-14px_rgba(245,196,81,0.9)] hover:shadow-[0_16px_34px_-14px_rgba(245,196,81,1)]",
   sage: "bg-gradient-to-b from-[#7bf0c1] to-[#3fae82] text-[#04241a] border-[#78e6b9] hover:from-[#9bf7d3] hover:to-[#4dc494] hover:shadow-[0_16px_34px_-16px_rgba(95,214,165,1)]",
   ember:
     "bg-gradient-to-b from-[#ffa27a] to-[#e05a24] text-[#2c0d02] border-[#ff9a6c] hover:from-[#ffb894] hover:to-[#f16a30]",
   arcane:
     "bg-gradient-to-b from-[#c6a2ff] to-[#7a45d8] text-[#150430] border-[#bb96ff] hover:from-[#d6bcff] hover:to-[#8b56e8]",
   ghost:
-    "bg-white/[0.04] text-parchment border-edge hover:bg-white/[0.09] hover:border-gold/50",
+    "bg-white/[0.09] text-parchment border-white/25 hover:bg-white/[0.16] hover:border-gold/70 hover:text-gold",
 };
 
 const BASE =
-  "sweep press relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none cursor-pointer";
+  "sweep press relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none cursor-pointer ";
 
 interface Ripple {
   id: number;

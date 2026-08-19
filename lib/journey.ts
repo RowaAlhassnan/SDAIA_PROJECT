@@ -91,8 +91,8 @@ export const STAGES: StageDef[] = [
     weight: 1,
     color: "#f5c451",
     narration: {
-      en: "Something small and stubborn refuses to let you stay as you are. You have heard it. Now answer.",
-      ar: "شيء صغير وعنيد يرفض أن يدعك كما أنت. لقد سمعته. الآن أجب.",
+      en: "The first few days. Decide this one is real, say it out loud to someone, and write down why — because on day nine you will not remember.",
+      ar: "الأيام الأولى. قرّر أن هذا الهدف جاد، وقُله بصوت مسموع لأحدهم، واكتب السبب — لأنك في اليوم التاسع لن تتذكّره.",
     },
   },
   {
@@ -103,8 +103,8 @@ export const STAGES: StageDef[] = [
     weight: 3,
     color: "#5fd6a5",
     narration: {
-      en: "The road is unglamorous. This is where most journeys quietly end — and where yours will not.",
-      ar: "الطريق بلا بريق. هنا تنتهي أغلب الرحلات بهدوء — وهنا لن تنتهي رحلتك.",
+      en: "The longest stretch: the same thing, most days, with nothing dramatic about it. This is where most goals quietly die, so small and boring beats ambitious here.",
+      ar: "أطول مرحلة: الشيء نفسه، أغلب الأيام، بلا أي إثارة. هنا تموت أغلب الأهداف بهدوء، لذا الصغير الممل هنا خير من الطموح.",
     },
   },
   {
@@ -115,8 +115,8 @@ export const STAGES: StageDef[] = [
     weight: 2,
     color: "#a06bff",
     narration: {
-      en: "No hero learns it all alone. Seek the one who already walked this road, and steal their map.",
-      ar: "لا بطل يتعلّم كل شيء وحده. ابحث عمّن سلك هذا الطريق قبلك، واسرق خريطته.",
+      en: "Stop guessing. Find someone who has already done this and copy how they did it — the technique, the schedule, the mistake they will tell you to avoid.",
+      ar: "توقّف عن التخمين. ابحث عمّن فعلها قبلك وقلّد طريقته — الأسلوب، والجدول، والخطأ الذي سينصحك بتجنّبه.",
     },
   },
   {
@@ -127,8 +127,8 @@ export const STAGES: StageDef[] = [
     weight: 3,
     color: "#ff7a45",
     narration: {
-      en: "The dragon has your face. Whatever you have been avoiding — today you walk straight into it.",
-      ar: "للتنين وجهك. ما كنت تتجنّبه طويلًا — اليوم تمشي إليه مباشرة.",
+      en: "The hardest part, deliberately. Do the piece you have been putting off, on the day you least feel like it — that is the day that proves the goal is yours.",
+      ar: "الجزء الأصعب، عن قصد. افعل ما ظللت تؤجّله، في اليوم الذي لا ترغب فيه أبدًا — ذلك اليوم هو الذي يثبت أن الهدف هدفك.",
     },
   },
   {
@@ -139,8 +139,8 @@ export const STAGES: StageDef[] = [
     weight: 1,
     color: "#ffd76e",
     narration: {
-      en: "You come home changed, carrying something worth giving away. A hero's last duty is to hand over the fire.",
-      ar: "تعود وقد تغيّرت، تحمل شيئًا يستحق أن يُعطى. آخر واجبات البطل أن يسلّم النار.",
+      en: "The last days. Show it works without the countdown — teach one person, share what you made, and decide what this becomes once the journey ends.",
+      ar: "الأيام الأخيرة. أثبت أنه يعمل بلا عدّاد — علّم شخصًا واحدًا، وشارك ما صنعت، وقرّر ماذا يصير هذا بعد انتهاء الرحلة.",
     },
   },
 ];
@@ -666,7 +666,7 @@ export interface BadgeContext {
   hero: Hero;
   quests: Quest[];
   deeds: Deed[];
-  inFellowship: boolean;
+  hasFriends: boolean;
 }
 
 export const BADGES: BadgeDef[] = [
@@ -793,11 +793,11 @@ export const BADGES: BadgeDef[] = [
     name: { en: "Never Alone", ar: "لست وحدك" },
     icon: "🤝",
     desc: {
-      en: "Join or found a Fellowship.",
-      ar: "انضم إلى رفقة أو أسّس واحدة.",
+      en: "Add your first friend.",
+      ar: "أضف أول صديق لك.",
     },
     tier: "bronze",
-    test: (c) => c.inFellowship,
+    test: (c) => c.hasFriends,
   },
   {
     id: "two-paths",

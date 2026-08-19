@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { DeedCard } from "@/components/deed-card";
 import { useActiveQuests, useGame } from "@/components/game-provider";
 import { useLang } from "@/components/language-provider";
-import { Arrow, Empty, LinkButton, Panel, SectionTitle, Stat } from "@/components/ui";
+import { Empty, LinkButton, Panel, SectionTitle, Stat } from "@/components/ui";
 import { Reveal, Ring } from "@/components/motion";
 import { FriendRoads } from "@/components/friend-roads";
 import { levelProgress, questProgress, stageDef, today } from "@/lib/journey";
@@ -20,7 +20,7 @@ const GREETINGS: DictKey[] = [
 ];
 
 export default function Dashboard() {
-  const { hero, deeds, fellowship } = useGame();
+  const { hero, deeds } = useGame();
   const { t, tl } = useLang();
   const active = useActiveQuests();
   const day = today();
@@ -36,11 +36,6 @@ export default function Dashboard() {
   const remaining = active.filter(
     (q) => !deeds.some((d) => d.questId === q.id && d.day === day)
   );
-
-  const standings = fellowship
-    ? Object.values(fellowship.members).sort((a, b) => b.xp - a.xp)
-    : [];
-  const myRank = standings.findIndex((m) => m.id === hero.id) + 1;
 
   const allDone = remaining.length === 0 && active.length > 0;
   const headline = allDone
@@ -111,11 +106,7 @@ export default function Dashboard() {
           title={t("dash.todayTitle")}
           action={
             active.length > 0 ? (
-              <LinkButton
-                href="/quests?new=1"
-                tone="ghost"
-                className="!px-3 !py-1.5 !text-xs"
-              >
+              <LinkButton href="/quests?new=1" className="!px-3 !py-1.5 !text-xs">
                 {t("dash.newQuest")}
               </LinkButton>
             ) : undefined
@@ -144,55 +135,6 @@ export default function Dashboard() {
       </section>
 
       <FriendRoads limit={2} showAllLink />
-
-      {fellowship && standings.length > 0 && (
-        <section>
-          <SectionTitle
-            eyebrow={t("nav.fellowship")}
-            title={fellowship.name}
-            action={
-              <Link href="/fellowship" className="text-xs text-muted hover:text-gold">
-                {t("dash.fullStandings")} <Arrow />
-              </Link>
-            }
-          />
-          <Panel interactive={false} className="!p-0">
-            <ul className="divide-y divide-edge/60">
-              {standings.slice(0, 4).map((m, i) => (
-                <li
-                  key={m.id}
-                  className={`flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/[0.04] ${
-                    m.id === hero.id ? "bg-gold/[0.07]" : ""
-                  }`}
-                  style={{ animation: `rise 0.45s var(--ease-out-soft) ${i * 70}ms both` }}
-                >
-                  <span className="display w-5 text-sm text-muted">{i + 1}</span>
-                  <span className="text-xl" aria-hidden>
-                    {m.avatar}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate text-sm">
-                    {m.name}
-                    {m.id === hero.id && (
-                      <span className="text-gold">{t("dash.you")}</span>
-                    )}
-                  </span>
-                  <span className="text-sm font-semibold text-gold">
-                    {t("shell.xpTotal", { n: m.xp })}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-          {myRank > 1 && (
-            <p className="mt-2 text-xs text-muted">
-              {t("dash.rankHint", {
-                rank: myRank,
-                n: standings[myRank - 2].xp - hero.xp + 1,
-              })}
-            </p>
-          )}
-        </section>
-      )}
 
       {doneToday.length > 0 && (
         <section>

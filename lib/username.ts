@@ -19,7 +19,7 @@ const RESERVED = new Set([
   "moderator", "mod", "official", "legendary", "team", "api", "auth", "login",
   "logout", "signup", "signin", "register", "settings", "profile", "profiles",
   "friends", "friend", "lobby", "messages", "message", "rooms", "room", "hall",
-  "quests", "quest", "dashboard", "fellowship", "user", "users", "me", "you",
+  "quests", "quest", "dashboard", "lobby", "user", "users", "me", "you",
   "null", "undefined", "anonymous", "guest", "deleted", "everyone", "here",
 ]);
 

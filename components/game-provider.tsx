@@ -31,11 +31,8 @@ import { authAvailable, getBackend, isFirebaseEnabled } from "@/lib/store";
 import { authErrorKey, errorCodeOf } from "@/lib/auth";
 import type {
   Deed,
-  Fellowship,
-  FellowshipMember,
   Friendship,
   Hero,
-  MemberQuest,
   ProfileCard,
   Quest,
   QuestCategory,
@@ -44,8 +41,8 @@ import type {
 import { MAX_TAGLINE, buildProfileCard } from "@/lib/profile";
 import { classifyHandle, normalizeUsername } from "@/lib/username";
 
-/** How many of a hero's quests travel with them into the fellowship doc. */
-const SHARED_QUEST_LIMIT = 6;
+/** Only ever used when a name genuinely cannot be recovered. */
+const FALLBACK_NAME = "Nameless One";
 
 /** Picked at random when a hero is forged; changed any time in the profile. */
 const STARTER_SIGILS = ["🦊", "🐺", "🦉", "🐉", "🦁", "🐢", "🦅", "🦌", "🐻", "🕊️"];
@@ -71,7 +68,6 @@ interface GameContextValue {
   hero: Hero | null;
   quests: Quest[];
   deeds: Deed[];
-  fellowship: Fellowship | null;
   profile: ProfileCard | null;
   friends: Friendship[];
   events: GameEvent[];
@@ -98,10 +94,6 @@ interface GameContextValue {
     lesson: string
   ) => Promise<void>;
   archiveQuest: (questId: string) => Promise<void>;
-  foundFellowship: (name: string, motto: string) => Promise<string>;
-  joinFellowship: (code: string) => Promise<boolean>;
-  leaveFellowship: () => Promise<void>;
-  refreshFellowship: () => Promise<void>;
   updateProfile: (patch: {
     name?: string;
     avatar?: string;
@@ -146,7 +138,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const [hero, setHero] = useState<Hero | null>(null);
   const [quests, setQuests] = useState<Quest[]>([]);
   const [deeds, setDeeds] = useState<Deed[]>([]);
-  const [fellowship, setFellowship] = useState<Fellowship | null>(null);
   const [events, setEvents] = useState<GameEvent[]>([]);
   const [profile, setProfile] = useState<ProfileCard | null>(null);
   const [friends, setFriends] = useState<Friendship[]>([]);
@@ -204,7 +195,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           setHero(null);
           setQuests([]);
           setDeeds([]);
-          setFellowship(null);
           setReady(true);
           return;
         }
@@ -216,10 +206,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           setHero(bundle.hero);
           setQuests(bundle.quests);
           setDeeds(bundle.deeds);
-          if (bundle.hero?.fellowshipCode) {
-            const f = await backend.getFellowship(bundle.hero.fellowshipCode);
-            if (!cancelled) setFellowship(f);
-          }
         } catch (err) {
           log.error("Failed to open the chronicle:", err);
         } finally {
@@ -245,55 +231,14 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Live fellowship: companions move on the map as they walk, without a reload.
-  useEffect(() => {
-    const code = hero?.fellowshipCode;
-    if (!code) return;
-    let stop: (() => void) | undefined;
-    let cancelled = false;
-    (async () => {
-      const backend = await getBackend();
-      if (cancelled) return;
-      stop = backend.subscribeFellowship(code, setFellowship);
-    })();
-    return () => {
-      cancelled = true;
-      stop?.();
-    };
-  }, [hero?.fellowshipCode]);
-
   /* ---------------------------------------------------------------- */
   /*  Helpers                                                         */
   /* ---------------------------------------------------------------- */
 
-  const memberSnapshot = useCallback(
-    (h: Hero, allDeeds: Deed[], allQuests: Quest[]): FellowshipMember => ({
-      id: h.id,
-      name: h.name,
-      avatar: h.avatar,
-      xp: h.xp,
-      wisdom: h.wisdom,
-      streak: h.streak,
-      deeds: allDeeds.length,
-      // Enough of each quest for a companion to appear on someone else's map.
-      quests: allQuests
-        .filter((q) => !q.archived && !q.completedAt)
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .slice(0, SHARED_QUEST_LIMIT)
-        .map<MemberQuest>((q) => ({
-          id: q.id,
-          title: q.title,
-          category: q.category,
-          deedsDone: q.deedsDone,
-          durationDays: q.durationDays,
-          stage: questProgress(q).currentStage.id,
-        })),
-    }),
-    []
-  );
+
 
   const persistHero = useCallback(
-    async (next: Hero, allDeeds: Deed[], allQuests: Quest[]) => {
+    async (next: Hero) => {
       setHero(next);
       const backend = backendRef.current;
       if (!backend || !uid) return;
@@ -302,13 +247,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       } catch (err) {
         reportError(err, t("err.title"), t("err.save"));
       }
-      if (next.fellowshipCode) {
-        await backend
-          .upsertMember(next.fellowshipCode, memberSnapshot(next, allDeeds, allQuests))
-          .catch(() => {});
-      }
     },
-    [uid, memberSnapshot, reportError, t]
+    [uid, reportError, t]
   );
 
   /** Applies XP, streak movement, level-up and badge checks in one place. */
@@ -368,14 +308,14 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         hero: nextHero,
         quests: nextQuests,
         deeds: nextDeeds,
-        inFellowship: Boolean(nextHero.fellowshipCode),
+        hasFriends: friends.length > 0,
       });
       const fresh = unlocked.filter((b) => !nextHero.badges.includes(b));
       if (fresh.length) nextHero = { ...nextHero, badges: unlocked };
 
       setDeeds(nextDeeds);
       setQuests(nextQuests);
-      await persistHero(nextHero, nextDeeds, nextQuests);
+      await persistHero(nextHero);
       if (backend && uid) {
         try {
           await backend.putDeed(uid, deed);
@@ -437,11 +377,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           });
       });
     },
-    [hero, deeds, quests, persistHero, push, uid, t, tl, reportError]
+    [hero, deeds, quests, persistHero, push, uid, t, tl, reportError, friends.length]
   );
 
   /**
-   * Some badges unlock outside of a deed — founding a fellowship, opening a
+   * Some badges unlock outside of a deed — adding a friend, opening a
    * second quest. Sweep after every state change so they land immediately.
    */
   useEffect(() => {
@@ -450,11 +390,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       hero,
       quests,
       deeds,
-      inFellowship: Boolean(hero.fellowshipCode),
+      hasFriends: friends.length > 0,
     });
     const fresh = unlocked.filter((b) => !hero.badges.includes(b));
     if (!fresh.length) return;
-    persistHero({ ...hero, badges: unlocked }, deeds, quests);
+    persistHero({ ...hero, badges: unlocked });
     fresh.forEach((id) => {
       const def = BADGES.find((b) => b.id === id);
       if (def)
@@ -465,7 +405,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           detail: tl(def.desc),
         });
     });
-  }, [hero, quests, deeds, persistHero, push, t, tl]);
+  }, [hero, quests, deeds, persistHero, push, t, tl, friends.length]);
 
   /**
    * A signed-in account with no hero gets one straight away. There is no
@@ -473,13 +413,47 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
    * sigil is picked for you and changed later in the profile.
    */
   const forging = useRef(false);
+  const graceStarted = useRef(false);
+  const [graceExpired, setGraceExpired] = useState(false);
+
   useEffect(() => {
     if (!ready || !uid || hero || !account || forging.current) return;
-    forging.current = true;
-    const name = pendingIdentity?.name || account.displayName || "Nameless One";
-    const sigil = STARTER_SIGILS[Math.floor(Math.random() * STARTER_SIGILS.length)];
-    createHeroRef.current?.(name, sigil, pendingIdentity?.username ?? undefined);
-  }, [ready, uid, hero, account, pendingIdentity]);
+
+    const forge = (name: string) => {
+      forging.current = true;
+      const sigil = STARTER_SIGILS[Math.floor(Math.random() * STARTER_SIGILS.length)];
+      createHeroRef.current?.(name, sigil, pendingIdentity?.username ?? undefined);
+    };
+
+    const known = pendingIdentity?.name || account.displayName || "";
+    if (known) {
+      forge(known);
+      return;
+    }
+
+    // Firebase's auth listener fires the moment the account exists — before the
+    // sign-up handler has stored the name, and before updateProfile has landed.
+    // Wait for it rather than stamping a placeholder we cannot take back.
+    if (graceExpired) {
+      forge(FALLBACK_NAME);
+      return;
+    }
+    if (!graceStarted.current) {
+      graceStarted.current = true;
+      setTimeout(() => setGraceExpired(true), 3000);
+    }
+  }, [ready, uid, hero, account, pendingIdentity, graceExpired]);
+
+  /**
+   * Repairs a hero forged before its name arrived. Only ever replaces the
+   * placeholder — a name someone chose is never overwritten.
+   */
+  useEffect(() => {
+    if (!hero || hero.name !== FALLBACK_NAME) return;
+    const better = pendingIdentity?.name || account?.displayName;
+    if (!better || better === FALLBACK_NAME) return;
+    persistHero({ ...hero, name: better });
+  }, [hero, pendingIdentity, account, deeds, quests, persistHero]);
 
   /**
    * Keeps the public card in step with the chronicle. Only ever writes the
@@ -490,7 +464,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (!backend || !hero || !uid) return;
     const code = hero.profileCode;
     if (!code) {
-      persistHero({ ...hero, profileCode: makeCode() }, deeds, quests);
+      persistHero({ ...hero, profileCode: makeCode() });
       return;
     }
 
@@ -554,7 +528,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       if (!id) return; // no account, no chronicle
       const newHero: Hero = {
         id,
-        name: name.trim() || "Nameless One",
+        name: name.trim() || FALLBACK_NAME,
         avatar,
         xp: 0,
         wisdom: 0,
@@ -565,7 +539,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         lastActiveDay: null,
         lastTriumphDay: null,
         badges: [],
-        fellowshipCode: null,
         // The friend code doubles as the public profile's document id.
         profileCode: makeCode(),
         username: username ? normalizeUsername(username) : null,
@@ -691,89 +664,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     [quests, uid]
   );
 
-  const foundFellowship = useCallback(
-    async (name: string, motto: string) => {
-      if (!hero || !backendRef.current) return "";
-      const code = makeCode();
-      const f: Fellowship = {
-        code,
-        name: name.trim() || "The Unnamed Company",
-        motto: motto.trim(),
-        createdAt: Date.now(),
-        members: { [hero.id]: memberSnapshot(hero, deeds, quests) },
-      };
-      await backendRef.current.createFellowship(f);
-      const stored = await backendRef.current.getFellowship(code);
-      setFellowship(stored ?? f);
-      const nextHero = { ...hero, fellowshipCode: code };
-      await persistHero(nextHero, deeds, quests);
-      push({
-        kind: "badge",
-        icon: "🤝",
-        title: t("toast.felFoundedTitle"),
-        detail: t("toast.felFoundedBody", { code }),
-      });
-      return code;
-    },
-    [hero, deeds, quests, memberSnapshot, persistHero, push, t]
-  );
 
-  const joinFellowship = useCallback(
-    async (rawCode: string) => {
-      if (!hero || !backendRef.current) return false;
-      const code = rawCode.trim().toUpperCase();
-      const f = await backendRef.current.getFellowship(code);
-      if (!f) return false;
-      await backendRef.current.upsertMember(code, memberSnapshot(hero, deeds, quests));
-      const refreshed = await backendRef.current.getFellowship(code);
-      setFellowship(refreshed);
-      await persistHero({ ...hero, fellowshipCode: code }, deeds, quests);
-      push({
-        kind: "badge",
-        icon: "🤝",
-        title: t("toast.felJoinedTitle", { name: f.name }),
-        detail: t("toast.felJoinedBody"),
-      });
-      return true;
-    },
-    [hero, deeds, quests, memberSnapshot, persistHero, push, t]
-  );
 
-  const leaveFellowship = useCallback(async () => {
-    if (!hero?.fellowshipCode || !backendRef.current) return;
-    await backendRef.current.removeMember(hero.fellowshipCode, hero.id);
-    setFellowship(null);
-    await persistHero({ ...hero, fellowshipCode: null }, deeds, quests);
-  }, [hero, deeds, quests, persistHero]);
 
-  const refreshFellowship = useCallback(async () => {
-    if (!hero?.fellowshipCode || !backendRef.current) return;
-    const f = await backendRef.current.getFellowship(hero.fellowshipCode);
-    setFellowship(f);
-  }, [hero]);
 
-  const updateProfile = useCallback(
-    async (patch: {
-      name?: string;
-      avatar?: string;
-      tagline?: string;
-    }) => {
-      if (!hero) return;
-      const next: Hero = {
-        ...hero,
-        name: patch.name?.trim() || hero.name,
-        avatar: patch.avatar || hero.avatar,
-        tagline:
-          patch.tagline !== undefined
-            ? patch.tagline.slice(0, MAX_TAGLINE)
-            : hero.tagline,
-        // A hero created before profiles existed gets a code on first edit.
-        profileCode: hero.profileCode ?? makeCode(),
-      };
-      await persistHero(next, deeds, quests);
-    },
-    [hero, deeds, quests, persistHero]
-  );
+
 
   const usernameStatus = useCallback(
     async (username: string): Promise<"free" | "taken" | "unknown"> => {
@@ -797,10 +692,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       if (!backend || !hero || !uid) return false;
       const next = normalizeUsername(username);
       const won = await backend.claimUsername(next, uid, hero.username ?? null);
-      if (won) await persistHero({ ...hero, username: next }, deeds, quests);
+      if (won) await persistHero({ ...hero, username: next });
       return won;
     },
-    [hero, uid, deeds, quests, persistHero]
+    [hero, uid, persistHero]
   );
 
   /** Resolves either form of identity: @username or a friend code. */
@@ -818,6 +713,25 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }
     return null;
   }, []);
+
+  const updateProfile = useCallback(
+    async (patch: { name?: string; avatar?: string; tagline?: string }) => {
+      if (!hero) return;
+      const next: Hero = {
+        ...hero,
+        name: patch.name?.trim() || hero.name,
+        avatar: patch.avatar || hero.avatar,
+        tagline:
+          patch.tagline !== undefined
+            ? patch.tagline.slice(0, MAX_TAGLINE)
+            : hero.tagline,
+        // A hero created before profiles existed gets a code on first edit.
+        profileCode: hero.profileCode ?? makeCode(),
+      };
+      await persistHero(next);
+    },
+    [hero, persistHero]
+  );
 
   const lookupProfile = useCallback(async (code: string) => {
     const backend = backendRef.current;
@@ -918,6 +832,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const backend = backendRef.current;
       if (!backend?.signUpWithEmail) return false;
       setAuthError(null);
+      // Set before the network call: the auth listener fires as soon as the
+      // account is created, and it must find the name already here.
+      setPendingIdentity({ name, username: null });
       try {
         const id = await backend.signUpWithEmail(email, password, name);
         // The name can only be claimed now — the rules require an owner, and
@@ -979,7 +896,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setHero(null);
     setQuests([]);
     setDeeds([]);
-    setFellowship(null);
     setUid(null);
     if (typeof window !== "undefined") window.location.href = "/";
   }, []);
@@ -989,7 +905,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setHero(null);
     setQuests([]);
     setDeeds([]);
-    setFellowship(null);
     setUid(null);
     if (typeof window !== "undefined") window.location.href = "/";
   }, []);
@@ -1004,7 +919,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       hero,
       quests,
       deeds,
-      fellowship,
       profile,
       friends,
       events,
@@ -1014,10 +928,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       logTriumph,
       logWisdom,
       archiveQuest,
-      foundFellowship,
-      joinFellowship,
-      leaveFellowship,
-      refreshFellowship,
       updateProfile,
       claimUsername,
       usernameStatus,
@@ -1046,7 +956,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       hero,
       quests,
       deeds,
-      fellowship,
       profile,
       friends,
       events,
@@ -1056,10 +965,6 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       logTriumph,
       logWisdom,
       archiveQuest,
-      foundFellowship,
-      joinFellowship,
-      leaveFellowship,
-      refreshFellowship,
       updateProfile,
       claimUsername,
       usernameStatus,

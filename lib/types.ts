@@ -21,7 +21,6 @@ export interface Hero {
   lastActiveDay: string | null;
   lastTriumphDay: string | null;
   badges: string[];
-  fellowshipCode: string | null;
   /** Doc id of this hero's public profile card, once published. */
   profileCode: string | null;
   /** Canonical, unique, lower-case. Null until claimed. */
@@ -54,7 +53,7 @@ export interface Deed {
   at: number;
 }
 
-/** A companion's quest, denormalised into the fellowship doc so the map can
+/** A companion's quest, denormalised onto their profile card so the map can
  *  place everyone in a single read. */
 export interface MemberQuest {
   id: string;
@@ -63,18 +62,6 @@ export interface MemberQuest {
   deedsDone: number;
   durationDays: number;
   stage: StageId;
-}
-
-export interface FellowshipMember {
-  id: string;
-  name: string;
-  avatar: string;
-  xp: number;
-  wisdom: number;
-  streak: number;
-  deeds: number;
-  quests?: MemberQuest[];
-  npc?: boolean;
 }
 
 /**
@@ -172,6 +159,19 @@ export interface RoomEvent {
   at: number;
 }
 
+/** Someone who can appear on your journey map, walking their own road. */
+export interface Companion {
+  id: string;
+  name: string;
+  avatar: string;
+  xp: number;
+  wisdom: number;
+  streak: number;
+  deeds: number;
+  quests?: MemberQuest[];
+  npc?: boolean;
+}
+
 export interface Friendship {
   /** Both uids, sorted and joined — so a pair can only ever have one doc. */
   id: string;
@@ -193,17 +193,8 @@ export interface Backdrop {
   };
 }
 
-export interface Fellowship {
-  code: string;
-  name: string;
-  motto: string;
-  createdAt: number;
-  members: Record<string, FellowshipMember>;
-}
-
 export interface GameState {
   hero: Hero | null;
   quests: Quest[];
   deeds: Deed[];
-  fellowship: Fellowship | null;
 }

@@ -100,6 +100,28 @@ function StageWalk() {
   );
 }
 
+const FOOTER_LINES: DictKey[] = ["foot.0", "foot.1", "foot.2", "foot.3", "foot.4"];
+
+/**
+ * Rotates daily rather than per render — a line that changes while you read it
+ * is a bug, and one that never changes stops being funny.
+ */
+function Footer() {
+  const { t } = useLang();
+  const [line, setLine] = useState<DictKey | null>(null);
+
+  // Chosen after mount, so the server and the client cannot disagree.
+  useEffect(() => {
+    setLine(FOOTER_LINES[new Date().getDate() % FOOTER_LINES.length]);
+  }, []);
+
+  return (
+    <footer className="mt-16 pb-10 text-center">
+      <p className="text-sm text-muted">{line ? t(line) : "\u00A0"}</p>
+    </footer>
+  );
+}
+
 export default function Landing() {
   const { hero, ready } = useGame();
   const { t } = useLang();
@@ -153,8 +175,8 @@ export default function Landing() {
               >
                 {t("landing.ctaReturn")} ⚔️
               </LinkButton>
-              <LinkButton href="/fellowship" tone="ghost" className="px-6 py-3 text-base">
-                {t("landing.ctaFellowship")}
+              <LinkButton href="/friends" tone="ghost" className="px-6 py-3 text-base">
+                {t("nav.friends")}
               </LinkButton>
             </>
           ) : (
@@ -218,9 +240,7 @@ export default function Landing() {
         </Panel>
       </Reveal>
 
-      <footer className="mt-16 pb-10 text-center text-xs text-muted/70">
-        {t("landing.footer")}
-      </footer>
+      <Footer />
     </div>
   );
 }

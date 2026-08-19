@@ -33,7 +33,7 @@ type Selection =
   | null;
 
 export function JourneyMap({ quest }: { quest: Quest }) {
-  const { deeds, hero, fellowship, friends, uid, callAi } = useGame();
+  const { deeds, hero, friends, uid, callAi } = useGame();
   const { t, tl, isRtl } = useLang();
   const [selected, setSelected] = useState<Selection>(null);
   const [backdrop, setBackdrop] = useState<Backdrop | null>(null);
@@ -119,16 +119,11 @@ export function JourneyMap({ quest }: { quest: Quest }) {
     }));
   }, [prog.stages, prog.currentStage.id, quest.durationDays, done]);
 
-  // Companions from your fellowship who are walking this same road.
+  // Friends who are walking this same road.
   const companions = useMemo(() => {
     if (!hero) return [];
-    const everyone = allCompanions(
-      fellowship ? Object.values(fellowship.members) : [],
-      friends,
-      hero.id
-    );
-    return matchCompanions(everyone, hero.id, quest);
-  }, [fellowship, friends, hero, quest]);
+    return matchCompanions(allCompanions(friends, hero.id), hero.id, quest);
+  }, [friends, hero, quest]);
 
   const heroPoint = roadPoint(walkedT, isRtl);
   const startPoint = roadPoint(0, isRtl);
@@ -167,7 +162,7 @@ export function JourneyMap({ quest }: { quest: Quest }) {
         <div className="flex flex-col items-end gap-1">
           <Button
             tone="ghost"
-            className="!px-3 !py-1.5 !text-xs"
+            className="!px-3.5 !py-2 !text-sm"
             disabled={painting}
             onClick={paint}
             title={t("ai.paintHint")}

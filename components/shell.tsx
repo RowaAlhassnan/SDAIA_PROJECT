@@ -39,7 +39,7 @@ function StreakFlame({ streak }: { streak: number }) {
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { ready, hero, backendKind, online } = useGame();
+  const { ready, hero, online } = useGame();
   const { t } = useLang();
   const pathname = usePathname();
   const [compact, setCompact] = useState(false);
@@ -153,13 +153,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
-          <span className="ms-auto self-center text-[10px] uppercase tracking-widest text-muted/60">
-            {!online
-              ? t("acct.offline")
-              : backendKind === "firebase"
-                ? t("shell.firebase")
-                : t("shell.local")}
-          </span>
+          {!online && (
+            <span className="ms-auto self-center text-[10px] uppercase tracking-widest text-ember/80">
+              {t("acct.offline")}
+            </span>
+          )}
         </nav>
       </header>
 

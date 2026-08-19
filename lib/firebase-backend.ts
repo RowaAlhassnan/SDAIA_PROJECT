@@ -1,4 +1,3 @@
-import { log } from "./log";
 import {
   EmailAuthProvider,
   createUserWithEmailAndPassword,
@@ -18,11 +17,9 @@ import {
   limit,
   query,
   where,
-  deleteField,
   doc,
   getDoc,
   getDocs,
-  onSnapshot,
   setDoc,
   updateDoc,
   writeBatch,
@@ -32,8 +29,6 @@ import { firebaseAuth, firebaseDb } from "./firebase";
 import type {
   Backdrop,
   Deed,
-  Fellowship,
-  FellowshipMember,
   Friendship,
   Hero,
   ProfileCard,
@@ -60,8 +55,6 @@ function toAccount(user: User | null): Account | null {
  *   heroes/{uid}/deeds/{deedId}   -> Deed, keyed `{questId}__{day}` so a
  *                                    double tap or a second device cannot
  *                                    create two records for one day
- *   fellowships/{CODE}            -> Fellowship (members kept as a map for
- *                                    single-read leaderboards and map markers)
  */
 export class FirebaseBackend implements Backend {
   readonly kind = "firebase" as const;
@@ -278,8 +271,7 @@ export class FirebaseBackend implements Backend {
 
   /**
    * Creates the pair document with both cards. Either side may create it —
-   * knowing someone's friend code is the consent, the same way a fellowship
-   * code is. Afterwards each side may only update its own card.
+   * knowing someone's username is the consent. Afterwards each side may only update its own card.
    */
   async addFriend(mine: ProfileCard, theirs: ProfileCard): Promise<void> {
     const id = pairId(mine.uid, theirs.uid);
@@ -332,36 +324,5 @@ export class FirebaseBackend implements Backend {
       ...backdrop,
       at: Date.now(),
     });
-  }
-
-  async getFellowship(code: string) {
-    const snap = await getDoc(doc(firebaseDb(), "fellowships", code.toUpperCase()));
-    return snap.exists() ? (snap.data() as Fellowship) : null;
-  }
-
-  async createFellowship(f: Fellowship) {
-    await setDoc(doc(firebaseDb(), "fellowships", f.code), f);
-  }
-
-  async upsertMember(code: string, member: FellowshipMember) {
-    await updateDoc(doc(firebaseDb(), "fellowships", code.toUpperCase()), {
-      [`members.${member.id}`]: member,
-    });
-  }
-
-  async removeMember(code: string, memberId: string) {
-    await updateDoc(doc(firebaseDb(), "fellowships", code.toUpperCase()), {
-      [`members.${memberId}`]: deleteField(),
-    });
-  }
-
-  subscribeFellowship(code: string, cb: (f: Fellowship | null) => void) {
-    return onSnapshot(
-      doc(firebaseDb(), "fellowships", code.toUpperCase()),
-      (snap) => cb(snap.exists() ? (snap.data() as Fellowship) : null),
-      (err) => {
-        log.error("Fellowship stream dropped:", err);
-      }
-    );
   }
 }

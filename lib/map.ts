@@ -1,6 +1,6 @@
 import type {
+  Companion,
   Deed,
-  FellowshipMember,
   Friendship,
   MemberQuest,
   ProfileCard,
@@ -143,7 +143,7 @@ export function normalizeTitle(title: string): string {
 }
 
 export interface CompanionMark {
-  member: FellowshipMember;
+  member: Companion;
   quest: MemberQuest;
   /** "exact" = literally the same goal; "category" = the same kind of goal. */
   match: "exact" | "category";
@@ -157,12 +157,12 @@ export interface CompanionMark {
  * have finished, so a 90-day and a 30-day version of the same goal still
  * compare honestly.
  */
-/** A friend's public card, shaped like a fellowship member for the map. */
+/** A friend's public card, shaped for placement on the map. */
 export function friendsAsMembers(
   friendships: Friendship[],
   selfUid: string
-): FellowshipMember[] {
-  const out: FellowshipMember[] = [];
+): Companion[] {
+  const out: Companion[] = [];
   for (const f of friendships) {
     const otherUid = f.members.find((m) => m !== selfUid);
     const card: ProfileCard | undefined = otherUid ? f.cards[otherUid] : undefined;
@@ -181,21 +181,20 @@ export function friendsAsMembers(
   return out;
 }
 
-/** Fellowship members and friends, with nobody counted twice. */
+/** Everyone who could appear on your map, with nobody counted twice. */
 export function allCompanions(
-  members: FellowshipMember[],
   friendships: Friendship[],
   selfUid: string
-): FellowshipMember[] {
-  const seen = new Map<string, FellowshipMember>();
-  for (const m of [...members, ...friendsAsMembers(friendships, selfUid)]) {
+): Companion[] {
+  const seen = new Map<string, Companion>();
+  for (const m of friendsAsMembers(friendships, selfUid)) {
     if (!seen.has(m.id)) seen.set(m.id, m);
   }
   return [...seen.values()];
 }
 
 export function matchCompanions(
-  members: FellowshipMember[],
+  members: Companion[],
   selfId: string,
   quest: Quest
 ): CompanionMark[] {
