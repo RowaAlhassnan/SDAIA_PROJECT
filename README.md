@@ -2,18 +2,23 @@
 
 # ✦ You Can · تقدر
 
-### For the goal you keep starting over.
+### For the goal you keep starting over — with someone beside you.
 
 Name it once — *run 5k, learn to sew, finish the book* — and it becomes a journey
 with five stages and **an actual finish line**. Show up and earn XP. Stumble and
 write one honest line about why: your streak survives, and your excuse becomes
 **wisdom** instead of guilt.
 
-Then your friends appear on the same road, walking it beside you.
+**And you do not walk it alone.** Add a friend by `@username` and they appear on
+your map, moving along the same road at their own pace. Adopt each other's goals,
+message them, race them, and see at a glance who is ahead.
 
-**للهدف الذي تبدأه من جديد كل مرة.** سمِّه مرة واحدة، فيصير رحلة من خمس مراحل ولها
-نهاية. احضر واكسب خبرة، وإذا تعثّرت فاكتب سطرًا صادقًا: تتابعك ينجو، وعذرك يتحوّل
-إلى **حكمة** بدل الشعور بالذنب.
+**للهدف الذي تبدأه من جديد كل مرة — ومعك من يسير بجانبك.** سمِّه مرة واحدة، فيصير
+رحلة من خمس مراحل ولها نهاية. احضر واكسب خبرة، وإذا تعثّرت فاكتب سطرًا صادقًا:
+تتابعك ينجو، وعذرك يتحوّل إلى **حكمة** بدل الشعور بالذنب.
+
+**ولن تسير وحدك.** أضف صديقًا باسم المستخدم فيظهر على خريطتك، يسير الطريق نفسه
+بخطاه. تبنّيا أهداف بعضكما، وتراسلا، وشاهد من المتقدّم.
 
 `Next.js 15` · `TypeScript` · `Firebase` · `Tailwind v4` · `Gemini`
 **·** bilingual **EN / AR** with real RTL **·** **235 tests**
