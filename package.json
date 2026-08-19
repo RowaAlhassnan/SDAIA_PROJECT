@@ -1,0 +1,30 @@
+{
+  "name": "legendary",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build --turbopack",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "tsc lib/journey.ts lib/i18n.ts lib/map.ts --outDir .engine-out --module commonjs --target es2020 --skipLibCheck && node scripts/engine-check.cjs"
+  },
+  "dependencies": {
+    "firebase": "^12.17.1",
+    "next": "15.5.23",
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.23",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "description": "Turn your goals into a hero's journey \u2014 XP, badges, wisdom lessons and fellowships."
+}

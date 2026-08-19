@@ -1,0 +1,354 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #07040f;
+  --color-ink-2: #0d0819;
+  --color-panel: #150e28;
+  --color-panel-2: #1d1439;
+  --color-edge: #2c2150;
+  --color-gold: #f5c451;
+  --color-gold-dim: #b08a2e;
+  --color-ember: #ff7a45;
+  --color-arcane: #a06bff;
+  --color-sage: #5fd6a5;
+  --color-rose: #ff6f9c;
+  --color-parchment: #efe6d2;
+  --color-muted: #9d93b8;
+
+  --font-display: var(--font-cinzel), Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Direction-aware slide for toasts; flipped for RTL below. */
+  --slide-from: 28px;
+
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  --animate-pop: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-glow: glow 2.8s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-slide-in: slide-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+  --animate-ember: ember-rise linear infinite;
+  --animate-wiggle: wiggle 0.45s ease-in-out;
+  --animate-drift: drift 14s ease-in-out infinite;
+
+  --ease-spring: cubic-bezier(0.22, 1.4, 0.36, 1);
+  --ease-out-soft: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes glow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(var(--slide-from)); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Arabic / RTL                                                       */
+/* ------------------------------------------------------------------ */
+
+/* Swapping the two font variables re-skins the whole app, because every
+   utility resolves them at the use site rather than baking a family in. */
+html[lang="ar"] {
+  --font-display: var(--font-amiri), "Times New Roman", serif;
+  --font-sans: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+  --slide-from: -28px;
+}
+
+/* Letter-spacing breaks Arabic: it pulls apart letters that must stay
+   joined. Every `tracking-*` utility is neutralised for Arabic text, and
+   `.latin` opts an element (a fellowship code, a font-mono value) back in. */
+html[lang="ar"] :not(.latin) {
+  letter-spacing: normal !important;
+}
+
+/* Arabic needs a little more room between lines to stay readable. */
+html[lang="ar"] body {
+  line-height: 1.75;
+}
+
+html[lang="ar"] .display {
+  font-weight: 700;
+}
+
+@keyframes shimmer {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(320%) skewX(-18deg); }
+}
+@keyframes ember-rise {
+  0% { transform: translateY(0) translateX(0) scale(0.6); opacity: 0; }
+  12% { opacity: var(--ember-peak, 0.5); }
+  70% { opacity: var(--ember-peak, 0.5); }
+  100% { transform: translateY(-88vh) translateX(var(--ember-drift, 20px)) scale(1); opacity: 0; }
+}
+@keyframes ripple {
+  from { transform: scale(0); opacity: 0.5; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+@keyframes wiggle {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(var(--drift-x, 10px), var(--drift-y, -12px)); }
+}
+@keyframes float-away {
+  0% { transform: translateY(0) scale(0.85); opacity: 0; }
+  18% { opacity: 1; transform: translateY(-10px) scale(1.1); }
+  100% { transform: translateY(-64px) scale(1); opacity: 0; }
+}
+@keyframes spark {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--sx), var(--sy)) scale(0); opacity: 0; }
+}
+@keyframes draw-check {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes ring-pulse {
+  0% { transform: scale(0.85); opacity: 0.75; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes crest {
+  0% { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+  55% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes road-march {
+  to { stroke-dashoffset: -4.2; }
+}
+@keyframes toast-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@keyframes veil-in {
+  from { opacity: 0; backdrop-filter: blur(0px); }
+  to { opacity: 1; backdrop-filter: blur(6px); }
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  background: var(--color-ink);
+  color: var(--color-parchment);
+}
+
+body {
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(900px 600px at 12% -8%, rgba(160, 107, 255, 0.20), transparent 65%),
+    radial-gradient(700px 500px at 92% 4%, rgba(245, 196, 81, 0.13), transparent 60%),
+    radial-gradient(1000px 700px at 50% 110%, rgba(95, 214, 165, 0.10), transparent 60%);
+  background-attachment: fixed;
+  /* Nudged by the pointer in components/embers.tsx. */
+  background-position:
+    calc(var(--px, 0px) * 1.6) calc(var(--py, 0px) * 1.6),
+    calc(var(--px, 0px) * -1.1) calc(var(--py, 0px) * -1.1),
+    calc(var(--px, 0px) * 0.8) calc(var(--py, 0px) * 0.8);
+  transition: background-position 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* faint starfield */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.55), transparent),
+    radial-gradient(1px 1px at 70% 15%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1px 1px at 45% 70%, rgba(255,255,255,0.35), transparent),
+    radial-gradient(1px 1px at 85% 55%, rgba(255,255,255,0.45), transparent),
+    radial-gradient(1px 1px at 12% 82%, rgba(255,255,255,0.3), transparent),
+    radial-gradient(1px 1px at 62% 92%, rgba(255,255,255,0.4), transparent);
+  opacity: 0.7;
+}
+
+.display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.panel {
+  background: linear-gradient(160deg, rgba(29, 20, 57, 0.92), rgba(15, 10, 30, 0.92));
+  border: 1px solid var(--color-edge);
+  border-radius: 1rem;
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+}
+
+.gold-text {
+  background: linear-gradient(180deg, #ffe9ae 0%, #f5c451 45%, #c08d2a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Interaction primitives                                             */
+/* ------------------------------------------------------------------ */
+
+/* Scroll reveal: hidden until <Reveal> marks it visible. */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s var(--ease-out-soft) var(--reveal-delay, 0ms),
+    transform 0.6s var(--ease-out-soft) var(--reveal-delay, 0ms);
+}
+
+/* A light that follows the cursor across a panel. */
+.glow-follow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--glow, #f5c451) 16%, transparent),
+    transparent 62%
+  );
+}
+.glow-follow:hover::before {
+  opacity: 1;
+}
+
+/* A single diagonal highlight that sweeps a button on hover. */
+.sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: -40% -10%;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.42),
+    transparent
+  );
+  transform: translateX(-120%) skewX(-18deg);
+}
+.sweep:hover::after {
+  animation: shimmer 0.9s var(--ease-out-soft);
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background: currentColor;
+  pointer-events: none;
+  animation: ripple 0.6s var(--ease-out-soft) forwards;
+}
+
+/* Bars get a travelling highlight so progress reads as alive, not painted. */
+.bar-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  animation: shimmer 2.4s linear infinite;
+}
+
+/* SVG needs an explicit box for transform-origin to mean "the shape". */
+.map-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-pulse 2.1s ease-out infinite;
+}
+.map-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s var(--ease-spring), opacity 0.25s ease;
+  cursor: pointer;
+}
+.map-node:hover,
+.map-node:focus-visible {
+  transform: scale(1.18);
+  outline: none;
+}
+.road-untravelled {
+  stroke-dasharray: 1.6 2.6;
+  animation: road-march 1.6s linear infinite;
+}
+
+.press {
+  transition: transform 0.12s var(--ease-spring), filter 0.2s ease;
+}
+.press:active {
+  transform: scale(0.96);
+}
+
+.lift {
+  transition:
+    transform 0.28s var(--ease-spring),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+.lift:hover {
+  transform: translateY(-3px);
+}
+
+.rune-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-edge), transparent);
+}
+
+input, textarea, select, button {
+  font: inherit;
+  color: inherit;
+}
+
+input::placeholder, textarea::placeholder {
+  color: color-mix(in oklab, var(--color-muted) 70%, transparent);
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--color-edge);
+  border-radius: 99px;
+  border: 3px solid var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

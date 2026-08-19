@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Deploy with:  firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A hero's chronicle is private to that hero.
+    match /heroes/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /{sub=**} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Fellowships are readable by any signed-in hero who knows the code
+    // (the code IS the document id, so guessing it is the barrier).
+    match /fellowships/{code} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+
+      // A member may only add, update or remove their OWN entry in the
+      // members map — nobody can inflate someone else's XP or kick a rival.
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['members'])
+        && request.resource.data.members.diff(resource.data.members)
+             .affectedKeys().hasOnly([request.auth.uid]);
+
+      allow delete: if false;
+    }
+  }
+}
