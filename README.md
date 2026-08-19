@@ -1,113 +1,121 @@
+<div align="center">
+
 # ✦ You Can · تقدر
 
 ### For the goal you keep starting over.
 
-Name it once — run 5k, learn to sew, finish the book — and it becomes a journey
-with five stages and an actual finish line. Show up and earn XP. Stumble and
+Name it once — *run 5k, learn to sew, finish the book* — and it becomes a journey
+with five stages and **an actual finish line**. Show up and earn XP. Stumble and
 write one honest line about why: your streak survives, and your excuse becomes
 **wisdom** instead of guilt.
 
 Then your friends appear on the same road, walking it beside you.
 
-**للهدف الذي تبدأه من جديد كل مرة.** سمِّه مرة واحدة، فيصير رحلة من خمس مراحل
-ولها نهاية. احضر واكسب خبرة، وإذا تعثّرت فاكتب سطرًا صادقًا: تتابعك ينجو،
-وعذرك يتحوّل إلى **حكمة** بدل الشعور بالذنب.
+**للهدف الذي تبدأه من جديد كل مرة.** سمِّه مرة واحدة، فيصير رحلة من خمس مراحل ولها
+نهاية. احضر واكسب خبرة، وإذا تعثّرت فاكتب سطرًا صادقًا: تتابعك ينجو، وعذرك يتحوّل
+إلى **حكمة** بدل الشعور بالذنب.
 
 `Next.js 15` · `TypeScript` · `Firebase` · `Tailwind v4` · `Gemini`
-· bilingual **EN / AR** with real RTL · **234 tests**
+**·** bilingual **EN / AR** with real RTL **·** **234 tests**
+
+</div>
 
 ---
 
-## Run it
+## Contents
+
+| | |
+| --- | --- |
+| [🚀 Run it](#-run-it) | Get it going in one command |
+| [🗺️ The journey](#-the-journey) | Five stages, the map, XP and badges |
+| [📖 Where failing pays](#-where-failing-pays) | The mechanic the whole app is built on |
+| [🤝 People](#-people) | Friends, presence, chat, shared sessions |
+| [🤖 AI features](#-ai-features) | Goal drafting, matchmaking, painted maps |
+| [🌍 Arabic & RTL](#-arabic--rtl) | 468 strings, both languages, mirrored |
+| [🔒 Security](#-security) | Rules, auth, what is public and what is not |
+| [🧱 Architecture](#-architecture) | How the pieces fit |
+| [🧪 Tests](#-tests) | What the 234 checks actually prove |
+
+---
+
+## 🚀 Run it
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-```
-
-**Firebase is required**, because an account is required to play — see
-[SETUP.md](./SETUP.md) for the ten-minute setup. For offline development only,
-`NEXT_PUBLIC_ALLOW_LOCAL_DEV=true` falls back to a local session and seeds your
-Fellowship with four rival heroes. That flag is ignored whenever Firebase is
-configured, so it cannot weaken production.
-
-```bash
-npm test           # 141 checks: engine, map, auth policy, i18n completeness
+npm test           # 234 checks, no network needed
 npm run build      # production build
 ```
 
+**Firebase is required** — an account is required to play, and there is no guest
+path. See **[SETUP.md](./SETUP.md)** for the ten-minute setup, or set
+`NEXT_PUBLIC_ALLOW_LOCAL_DEV=true` for an offline development session.
+
 ---
 
-## The game
+## 🗺️ The journey
 
 ### Five stages, drawn automatically
 
-Every quest is split across the hero's journey by weight, so a 30-day goal
-becomes 3 / 9 / 6 / 9 / 3 days:
+Every goal is split by weight, so a 30-day journey becomes 3 / 9 / 6 / 9 / 3 days:
 
-| Stage | What it makes you do |
-|---|---|
-| 🕯️ **The Call** | Commit out loud. Say why it matters before day nine erases the reason. |
-| 🗺️ **The Trials** | Unglamorous repetition. Where most journeys quietly end. |
-| 🔮 **The Mentor** | Stop improvising — go steal the map from someone who walked it. |
-| 🐉 **The Ordeal** | The thing you've been avoiding. Every dragon has your face. |
-| 👑 **The Return** | Teach it, publish it, hand the fire to someone else. |
+| Stage | | What it makes you do |
+| --- | --- | --- |
+| **Commit** | 🕯️ | Say it out loud. Write down *why*, before day nine erases the reason |
+| **Practice** | 🗺️ | Unglamorous repetition. Where most journeys quietly end |
+| **Learn** | 🔮 | Stop improvising — steal the map from someone who walked it |
+| **Push Through** | 🐉 | The thing you have been avoiding. Every dragon has your face |
+| **Finish** | 👑 | Teach it, publish it, hand the fire to someone else |
 
-The daily deed is generated from the quest's **category × current stage**, seeded
-by quest id + date — so it's stable all day, different tomorrow, and never
-repeats the same line twice in a week.
+The daily deed is generated from **category × current stage**, seeded by quest id
+and date — stable all day, different tomorrow, and it never repeats twice in a week.
 
-### 🗺️ The interactive journey map
-
-A quest's detail page opens on a drawn map instead of a list. The road winds
-from the ordinary world to the elixir, the five stages sit on it as landmarks,
-and **the part you have actually walked is lit** while the rest stays a faint
-marching dashed line.
+### The interactive map
 
 ```
-                    🔮 Mentor
-      🗺️ Trials        ●              🐉 Ordeal
-        ●─────────────╱ ╲──────────────●
-       ╱   📖              🦊 you                ╲
+                    🔮 Learn
+      🗺️ Practice      ●        🦊 Rowa      🐉 Push Through
+        ●─────────────╱ ╲──────────●───────────●
+       ╱   📖              🦁 you                ╲
   🕯️ ●      │                                     ● 👑
-    Call    └ tap to reread the lesson          Return
+   Commit   └ tap to reread the lesson          Finish
 ```
 
-Everything on it comes from your own chronicle — and from your fellowship:
+Everything on it is your own chronicle:
 
-- **Every deed you completed** is a footstep on the road.
-- **Every stumble** is a 📖 marker, tethered to the exact point on the road
-  where you were standing when it happened — which is why lessons visibly
-  cluster around the hard stretches. Tap one to reread what that day taught you.
-- **You** are an avatar standing at your real progress, with a pulsing halo.
-- **Your companions** stand on the same road, at their own progress. Gold means
-  they are chasing literally the same goal; purple means the same *kind* of
-  goal. Tap one to see how far along they are and whether they are ahead of you.
-- Tapping a landmark opens that stage's narration and its `done / target`.
+- **Every completed deed** is a footstep on the road
+- **Every stumble** is a 📖 marker, pinned where you were standing — which is why
+  lessons visibly cluster around the hard stretches. Tap one to reread it
+- **Your friends** stand on the same road at their own progress. Hover for their
+  name, their goal, and whether they are ahead of you
+- **The lit portion** is how far you have actually walked
 
-Companions are placed by the fraction of **their own** quest they have
-finished, so a 30-day and a 90-day version of the same goal compare honestly
-rather than by raw deed count. Matching is by normalised title first (spacing
-and capitals ignored), then by category, and a companion appears once — on
-their closest-matching quest. Members who joined before this feature simply do
-not appear until their next deed refreshes their snapshot.
+Geometry lives in `lib/map.ts` — pure functions, no React, no DOM. The road is a
+function of progress (`t: 0 → 1`), so every marker is placed by the fraction of
+the quest it belongs to rather than by measuring pixels.
 
-The geometry lives in `lib/map.ts` — pure functions, no React and no DOM, so it
-renders identically on the server and can be tested directly. The road is a
-function of journey progress (`t: 0 → 1`), which means every marker is placed by
-the fraction of the quest it belongs to rather than by measuring pixels. In
-Arabic the whole map mirrors, so the road runs right to left.
+### XP, levels and badges
 
-Clustered stumbles alternate sides of the road and step outward in pairs, and
-`npm test` proves the furthest-offset marker still lands on the canvas.
+- **⚡ XP** — 25 per deed plus a streak bonus every three days (capped). Everyone
+  earns identically; the only thing that moves a payout is showing up repeatedly
+- **15 levels** from *Wanderer of the Ordinary World* to *The Eternal*
+- **15 badges** across bronze → mythic. Some reward winning (*Dragonslayer*), some
+  reward losing well (*Scholar of Falls*, *Unbreakable* — return the day after a
+  stumble, five times)
 
-### 📖 Wisdom that comes back
+---
 
-A lesson you wrote weeks ago reappears above today's deed, at the moment it
-applies again:
+## 📖 Where failing pays
+
+This is the mechanic everything else is built around.
+
+Tap **🩹 I stumbled**, write what the day taught you, and collect **Wisdom**.
+**Your streak survives** — it only dies if you disappear entirely.
+
+Then the lesson comes back. Weeks later, on a related goal at the same stage:
 
 ```
-📖 You learned this 3 weeks ago   from "Read 20 books"
+📖 You learned this 3 weeks ago      from "Read 20 books"
    "I schedule this at 9pm when I'm already empty.
     Move it to the morning."
 
@@ -116,297 +124,259 @@ applies again:
    [⚔️ I did it]  [✍️ Something else]  [🩹 I stumbled]
 ```
 
-A lesson earns its way back by being about the same fight — same quest, same
-kind of goal, or same stage of the journey (`pickEcho` in `lib/journey.ts`). A
-lesson from an unrelated goal at an unrelated stage stays silent, because that
-is noise, not memory. Among equally relevant lessons the pick is seeded by
-quest + date: it holds still all day, and rotates tomorrow instead of nagging
-you with the same note forever.
-
-Relative dates are bucketed rather than formatted, because Arabic has a dual
-form — two days is **يومين**, not *2 أيام*, and the same goes for weeks and
-months.
-
-### Two currencies
-
-- **⚡ XP** — earned by doing the deed. Streak bonus every 3 days (capped),
-  plus your archetype's perk. 15 levels from *Wanderer of the Ordinary World*
-  to *The Eternal*.
-- **📖 Wisdom** — earned by **failing honestly**. Tap *"I stumbled"*, write what
-  the day taught you, and the entry becomes a scroll in your Hall. **Your streak
-  survives a logged stumble** — it only dies if you disappear entirely.
-
-That last rule is the whole design thesis: the app is built so the day you fail
-is still a day you come back.
-
-### Archetypes
-
-Pick how you actually win. Each changes where your XP comes from.
-
-| | Perk |
-|---|---|
-| ⚔️ Warrior | +15% XP on Ordeal deeds |
-| 📜 Sage | +50% Wisdom from stumbles |
-| 🏹 Ranger | Streak bonuses count double |
-| ⚙️ Artificer | +15% XP on Mentor deeds |
-| 🎻 Bard | +10% XP while in a Fellowship |
-
-### 15 badges
-
-Bronze → Silver → Gold → Mythic. Some reward winning (*Dragonslayer*,
-*Bearer of the Elixir*), some reward losing well (*First Scar*,
-*Scholar of Falls*, *Unbreakable* — return the day after a stumble, five times).
-
-### 🤝 Fellowships — the group journey
-
-Found a company, get a six-letter code, send it to your friends. Everyone keeps
-their own quests but shares one standings board, with three crowns:
-
-- 👑 **Hero of the Week** — most XP
-- 🔥 **Flame Keeper** — longest streak
-- 📖 **Sage of the Company** — most wisdom
+A lesson earns its way back by being about the same fight — same quest, same kind
+of goal, or same stage (`pickEcho` in `lib/journey.ts`). Among equally relevant
+lessons the choice is seeded by quest + date, so it holds still all day and rotates
+tomorrow instead of nagging with the same note forever.
 
 ---
 
-## ✨ Motion & interaction
+## 🤝 People
 
-Everything below is hand-built CSS and small React hooks — **no animation
-library**, about +5 kB on first load.
+| | |
+| --- | --- |
+| **Usernames** | `@rowa_123` — unique by construction, enforced by the database |
+| **Friends** | Live search by name, username or code · requests · accept / decline |
+| **Presence** | Who is online, and which session they are in → one-tap join |
+| **Lobby** | Group chat with persisted history and typing indicators |
+| **Messages** | Direct messages, unread banners, offline delivery |
+| **Sessions** | Shared quest rooms, up to 12, with a live feed of who did what |
+| **Fellowships** | Six-letter code, shared leaderboard, three weekly crowns |
 
-**Feedback that lands where you clicked.** Buttons ripple from the pointer,
-press in, and fire a short haptic tap on devices that support it. Panels carry a
-light that tracks the cursor across them (`--mx`/`--my` → a radial gradient), and
-lift on hover.
+### Walking the same road
 
-**The deed card pays you visibly.** Marking a deed done fires a ring of sparks
-from the centre, floats a `+25 XP` off the card in the current stage's colour,
-and buzzes. Every number that changes — XP, streak, wisdom — counts up to its
-new value instead of snapping.
+Three ways to end up on someone's journey:
 
-**Level-ups stop the room.** Reaching a level or finishing a journey promotes
-the corner toast to a full-screen moment: canvas confetti, an expanding halo, a
-crest that overshoots and settles. Everything else stays a toast — and toasts
-now carry a countdown bar that **pauses while you hover**, so a badge can't
-vanish mid-read.
+1. **Browse** — *Roads your friends are walking*, on the home page and Friends
+2. **Open roads** — the Lobby shows every road anyone is walking, grouped by goal
+3. **Invite** — share a quest and it lands on your profile with a **Walk this too** button
 
-**The interface breathes.** Embers drift up behind the app and the background
-gradients parallax under the pointer. The streak flame grows and glows hotter
-the longer your streak runs. The header condenses once you scroll. Sections fade
-up as they enter the viewport, staggered so a grid arrives as a wave.
+Adopting a road opens the same goal on **your own** chronicle. Because the titles
+then match, you appear on each other's maps automatically — no membership list to
+keep in sync.
 
-**The landing page demos itself.** The five stages are a strip that walks itself
-forward every 3.6s and hands control to you the moment you touch it — the active
-stage expands and its narration swaps in.
+---
 
-**Progress is circular where it should be.** Rings show today's completion, each
-quest's percentage, and level progress. On a quest's journey map the spine fills
-to exactly how far you have walked, and the current stage pulses a halo.
+## 🤖 AI features
 
-**The Hall is browsable.** Filter badges by tier or by earned; locked ones
-wiggle when you poke them.
+Three features, all optional. Without a key the app is complete; the AI parts
+simply do not render.
 
-`prefers-reduced-motion` is honoured throughout — the CSS neutralises animation
-globally, and the JS layer checks it too, so confetti, embers and sparks simply
-never mount.
+### ✨ Draft my quest
+
+Type the vague version and get a concrete goal back:
+
+> *"I want to get fit but I keep quitting after two weeks"*
+
+| | |
+| --- | --- |
+| **Goal** | Do a 20-minute morning workout daily |
+| **Why** | *I am proving to myself that I can push past the two-week mark.* |
+| **Kind** | 💪 Body |
+| **Length** | 30 days |
+
+It picks the category and duration too — 14 days to reset something, 30 to
+establish it, 60–90 for a skill. Everything stays editable; it is a first draft,
+not a decision made for you. Answers natively in Arabic when the app is in Arabic.
+
+### 🧭 Roads chosen for you
+
+The Lobby ranks every open road **by meaning, not by matching words**:
+
+| Your goal | Suggested | Why |
+| --- | --- | --- |
+| Sleep before midnight | No phone after 9pm | *Protect your evenings and improve your sleep* |
+| Sleep before midnight | Morning run before work | *Boost your daytime energy to help you sleep better* |
+| Sleep before midnight | ~~Read 20 books~~ | correctly dropped |
+
+It is told to return an empty list when nothing fits — a bad suggestion costs more
+than no suggestion.
+
+### 🎨 Painted map backdrops
+
+**🎨 Paint this road** generates a picture of your goal and puts it behind the map.
+
+The subject is derived from the goal itself before anything is drawn, because a
+per-category hint is too blunt — *"Learn to sew"* and *"Build a bookshelf"* are
+both **craft**:
+
+| Goal | What gets drawn |
+| --- | --- |
+| Learn to sew | needle, thread, fabric, sewing machine, lit table |
+| Build a bookshelf | pine boards, wood glue, clamps, power drill |
+| Learn to play oud | pear-shaped oud, carved pegbox, nylon strings, on a stand |
+| Pray Fajr on time | prayer rug, prayer beads, open Quran, predawn sky |
+
+**Shared by goal.** `roadArt/{goalKey}` is create-only, so the first person to
+paint a road sets its picture and everyone who adopts that road sees it instantly
+and pays nothing. Repainting saves a personal override instead of overwriting
+what others see.
+
+**Without image access** the model picks a *palette* for the goal instead and the
+map re-colours its own sky and hills — cold dawn blue for a running goal, warm
+lamplight for reading.
+
+### How it is wired
+
+```
+lib/ai.ts        AiProvider interface
+  ├─ Gemini          text  (Google AI Studio — free tier)
+  └─ OpenRouter      images (prepaid credit, no billing account)
+```
+
+Same pattern as the storage layer: one interface, swappable implementations.
+Text and images can come from different providers.
+
+Four things that matter more than the features:
+
+- **Keys never reach the browser.** `import "server-only"`, no `NEXT_PUBLIC_`
+  prefix, and every call goes through a route handler in `app/api`
+- **The routes are not open to the internet.** Each verifies the caller's Firebase
+  ID token before spending a quota — unauthenticated requests get `401`
+- **Output is validated, not trusted.** Zod schemas constrain generation *and* parse
+  the result. A malformed reply cannot become a quest
+- **Every path works without AI.** All three fail closed and fall through to what
+  already exists
+
+Images are re-encoded server-side with `sharp` — a provider returned a **1 MB PNG**
+where a Firestore document caps at 1 MiB. Every result is resized and re-compressed
+to about **35 KB** regardless of what came back.
 
 ---
 
 ## 🌍 Arabic & RTL
 
-Tap **EN / ع** in the header. The whole app flips — layout, fonts, and every
-string, including the daily deeds.
+Tap **EN / ع**. The whole app flips — layout, fonts and every string.
 
-**What's translated.** All 212 interface strings plus 87 game-content strings:
-the five stage names and their narration, 15 level titles, 5 archetypes and
-their perks, 15 badges, 6 quest categories with their dragons, and all 52 daily
-deed templates. Nothing falls back to English.
+**468 interface strings** plus all game content: five stages and their narration,
+15 level titles, 15 badges, 6 categories with their dragons, and all 52 daily deed
+templates. Nothing falls back to English.
 
-**How it works.**
+Details that decide whether RTL is real or cosmetic:
 
-- `lib/i18n.ts` holds interface copy as `{ en, ar }` pairs behind
-  `t("dash.todayTitle")`, with `{placeholder}` interpolation.
-- Game content lives in `lib/journey.ts` as the same `Localized` pairs, read
-  with `tl(stage.name)` — so the engine stays one source of truth rather than
-  two parallel data sets.
-- `components/language-provider.tsx` stores the choice, and sets `lang` + `dir`
-  on `<html>`.
+- Every directional utility is logical — `ms-`/`me-`, `ps-`/`pe-`, `start-`/`end-`,
+  `border-s-`. Nothing uses `left`/`right`, so the map, toasts and cards all mirror
+- **`letter-spacing` is neutralised for Arabic.** Tracking pulls apart letters that
+  must stay joined — it does not look wrong, it breaks the script
+- Arrows flip as components, never baked into the copy. A `←` inside a translated
+  string gets bidi-reordered to the right side still pointing the wrong way
+- Fonts swap by redefining two CSS variables: **Amiri** for display, **Cairo** for UI
+- **No flash of the wrong language** — the stored choice is applied before first
+  paint, and swapped in a layout effect so hydration still matches
 
-**No flash of the wrong language.** An inline script in `app/layout.tsx` applies
-the stored language to `<html>` before first paint. React still renders `en` on
-the server and for the first client render — so hydration matches — then a
-*layout* effect (not a passive one) swaps in the stored language before the
-browser paints.
-
-**RTL details that actually matter:**
-
-- Every directional utility is logical: `ms-`/`me-`, `ps-`/`pe-`,
-  `start-`/`end-`, `border-s-`, `text-start`. Nothing uses `left`/`right`, so
-  the five-stage timeline, the toast slide-in and the deed card's glow all
-  mirror correctly.
-- **`letter-spacing` is neutralised for Arabic** (`globals.css`). Tracking pulls
-  apart letters that must stay joined — it does not just look wrong, it breaks
-  the script. `.latin` opts an element back in for things like the fellowship
-  code.
-- Arrows are rendered as a flipping `<Arrow />` component, not baked into the
-  copy. A `←` inside a translated string gets bidi-reordered to the correct
-  side while still pointing the wrong way.
-- Fonts swap by redefining two CSS variables under `html[lang="ar"]`: **Amiri**
-  for display (a manuscript serif — the Cinzel of Arabic) and **Cairo** for UI.
-  Because every utility resolves `var(--font-sans)` at the use site, that single
-  swap re-skins the entire app.
-- Tailwind compiles logical properties to `:lang()`-based selectors, so the
-  `lang` attribute must be set, not just `dir`. Both are.
-
-`npm test` guards the translations: it fails if any string is missing in either
-language, if a translation was left identical to its English source, or if a
-translated string drops a `{placeholder}` its English source uses. That last
-check already caught one real bug.
-
-> One deliberate exception: a deed is stored in the chronicle with the wording
-> it had when you logged it. Switching language translates the app, not your
-> history — old entries stay in the language you wrote them.
+`npm test` fails if any string is missing in either language, was left identical to
+its English source, or drops a `{placeholder}` its source uses.
 
 ---
 
-## Going to production
+## 🔒 Security
 
-**Full walkthrough: [SETUP.md](./SETUP.md)** — ten minutes, eight steps, with an
-end-to-end checklist.
+**Accounts are required.** Email and password only — no guest path, no other
+provider. Every route that touches a chronicle sits behind `<AuthGate>`, and the
+client never mints a session of its own.
 
-The short version: create a Firebase project, enable **Anonymous + Google**
-sign-in, create Firestore, paste six keys into `.env.local`, and
-`firebase deploy --only firestore:rules`. The header badge flips from
-`💾 local save` to `☁️ firebase` when it is live.
+| | |
+| --- | --- |
+| **Passwords** | NIST SP 800-63B: minimum 12 characters and that is the *only* hard rule. No composition requirements, no expiry, paste allowed, spaces allowed, non-Latin allowed |
+| **Blocklist** | Screens reductions of the password, so `password1234` and `p4ssw0rd1234` are both caught |
+| **No enumeration** | Every sign-in failure gives one message; password reset reports success even for an unknown address |
+| **Deletion** | Erases the chronicle *before* the auth user — the other order leaves the rules denying access to orphaned data |
 
-### Sign in / sign up
-
-Full write-up: **[SECURITY.md](./SECURITY.md)**.
-
-**An account is required to play** — email + password at `/auth`. That is the
-only method: no Google, no phone, no guest path: every route that touches a chronicle sits behind
-`<AuthGate>`, and the client never mints a session of its own.
-
-- **Legacy guest sessions upgrade cleanly.** Anyone holding a session from
-  before accounts were required signs up via `linkWithCredential` rather than
-  creating a second user, so the uid does not change and a week of deeds
-  survives.
-- **Password policy follows NIST SP 800-63B**: minimum 12 characters, and that
-  is the *only* hard rule. No composition requirements, no expiry, paste allowed,
-  spaces allowed, non-Latin allowed. Screening is done on reductions of the
-  password, so `password1234` and `p4ssw0rd1234` are both caught.
-- **No account enumeration.** Every sign-in failure collapses to one message,
-  and a password reset reports success even for an unknown address. A test
-  asserts the four distinct Firebase error codes map to the *same* string.
-- **Email verification** on sign-up, resendable from the Hall, never required
-  to play.
-- **Account deletion** erases the chronicle *before* the auth user — the other
-  order would leave the rules denying access to orphaned data.
-
-### What else is production-grade
-- **Live fellowships.** The fellowship document is streamed with `onSnapshot`,
-  so companions move along your journey map as they walk, without a reload.
-- **Offline-tolerant.** Firestore runs with a persistent on-disk cache and
-  multi-tab coordination; long polling is auto-detected for networks that break
-  the streaming transport. Log a deed on a train, it lands when you resurface.
-- **One deed per quest per day, by construction.** Deed ids are
-  `{questId}__{day}`, so a double tap or a second device overwrites rather than
-  forking the chronicle.
-- **Failures are visible.** Writes no longer fail silently — a failed save
-  raises a red toast that stays 14 seconds, and the header shows an offline
-  state.
-- **Invites are one tap.** `/fellowship?join=CODE` pre-fills and explains
-  itself; the share button uses the native share sheet where it exists and
-  falls back to the clipboard. Pasting the whole URL into the code field works.
-- **The practice rivals disappear.** Lyra, Kade, Nour and Teo are seeded only by
-  the local backend, so a real fellowship shows only real people.
-
-### Security rules
-
-`firestore.rules` is validated, not just scoped: a chronicle is readable and
-writable only by its owner; hero names, quest lengths, deed text and XP have
-enforced bounds; a fellowship founder can only place themselves in the company;
-and a member can edit **only their own entry** in the members map, capped at 50
-members.
-
-What the rules cannot do is prove a score was *earned* — XP is computed on the
-client. `SETUP.md` explains the Cloud Function path if you need authoritative
-scoring, and the code is already shaped for it: every reward is computed in one
-place, `applyOutcome`.
-
-### Data layout
+### What is private and what is not
 
 ```
-heroes/{uid}                    → Hero (xp, wisdom, streak, badges, fellowshipCode)
-heroes/{uid}/quests/{questId}   → Quest
-heroes/{uid}/deeds/{deedId}     → Deed (triumph or wisdom lesson)
-fellowships/{CODE}              → Fellowship, members kept as a map so the
-                                  leaderboard AND everyone's position on the
-                                  journey map are a single read
+heroes/{uid}                 PRIVATE — quests, deeds, wisdom lessons, the "why"
+  ├─ quests, deeds, backdrops
+profiles/{code}              PUBLIC to signed-in users — name, level, quest titles
+usernames/{name}             PUBLIC — so availability is checkable before signup
+friendships, threads         only the two members
+roadArt/{goalKey}            shared, create-only
 ```
 
-Each member carries a trimmed copy of up to six active quests (title, category,
-deeds done, length, current stage). That denormalisation is what lets the
-journey map show your companions without a read per member.
+A profile card **never** carries the chronicle. There is a test asserting it
+contains none of those fields, so a future edit cannot quietly leak them.
 
-`firestore.rules` locks each chronicle to its owner, and lets a fellowship member
-edit **only their own entry** in the members map — so nobody can inflate their XP
-or kick a rival off the board.
+`firestore.rules` (299 lines, 18 collections) validates shape as well as ownership:
+hero names, quest lengths, deed text and XP all have enforced bounds; a fellowship
+member can edit only their own entry; a username can be created but never
+overwritten.
+
+**Known limit:** XP is computed on the client. The rules bound it per deed but
+cannot prove it was earned. For a leaderboard with real stakes, move deed writes
+into a Cloud Function — every reward is already computed in one place,
+`applyOutcome`. See **[SECURITY.md](./SECURITY.md)**.
 
 ---
 
-## How it's put together
+## 🧱 Architecture
 
 ```
-lib/i18n.ts           every interface string, in both languages
-lib/map.ts            journey-map geometry: the road, landmarks, marker lanes
-lib/journey.ts        the whole game engine — stages, XP curve, deed templates,
-                      archetype perks, badge conditions. Pure functions, no React.
-lib/backend.ts        one storage interface…
-lib/local-backend.ts  …implemented against localStorage
-lib/firebase-backend.ts  …and against Firestore
-lib/store.ts          picks one at runtime based on whether env vars exist
+lib/
+  journey.ts      the game engine — stages, XP, deeds, badges, echoes
+  map.ts          journey-map geometry: road, landmarks, marker lanes
+  social.ts       presence, messages, friend requests, rooms
+  profile.ts      public cards, friendship pairing
+  username.ts     normalisation, reserved names, code vs handle
+  auth.ts         password policy, enumeration-safe error mapping
+  i18n.ts         468 interface strings, both languages
+  ai.ts           provider adapter — Gemini text, OpenRouter images
+  backend.ts      ONE storage interface…
+    firebase-backend.ts + firebase-social.ts    …Firestore
+    local-backend.ts    + local-social.ts       …localStorage, for development
 
-lib/auth.ts           password policy + enumeration-safe error mapping
-firestore.rules       validated, per-owner security rules — deploy these
-SETUP.md              the ten-minute path from this repo to a live product
-SECURITY.md           the policy, the console settings, and the known limits
+components/
+  game-provider.tsx     chronicle state; XP, streaks, levels, badges in one place
+  social-provider.tsx   live presence, chat, DMs, rooms
+  journey-map.tsx       the map: road, landmarks, companions, backdrops
+  motion.tsx            Reveal, CountUp, Ring, SparkBurst, haptics
 
-components/journey-map.tsx    the interactive map: road, landmarks, markers
-components/motion.tsx         Reveal, CountUp, Ring, SparkBurst, haptics
-components/celebration.tsx    full-screen level-up + canvas confetti
-components/embers.tsx         ambient particles + pointer parallax
-components/language-provider.tsx  language state, t()/tl(), the EN/ع toggle
-components/game-provider.tsx  all state + actions; XP, streaks, level-ups and
-                              badge unlocks resolve in one place (applyOutcome)
-components/deed-card.tsx      today's deed: do it / do something else / stumble
-components/shell.tsx          header, XP bar, nav
-app/(game)/…                  dashboard, quests, quest detail, fellowship, hall
+app/api/                quest-plan · match-roads · backdrop
 ```
 
-The engine is deliberately React-free so `npm test` can exercise it directly in
-Node: stage plans always sum to the quest length, levels never go backwards,
-deeds are deterministic per day *and draw the same pool index in both
-languages*, every badge is reachable, fellowship codes avoid look-alike
-characters, and every string exists in English and Arabic.
+Two decisions carry most of the weight:
+
+**The engine is React-free**, so `npm test` exercises it directly in Node — no
+component rendering, no mocking.
+
+**One `Backend` interface, two implementations.** Firestore and localStorage. The
+UI, the engine and all 234 tests are identical either way, which is also what makes
+a third implementation (Postgres, Supabase) a bounded job rather than a rewrite.
+
+---
+
+## 🧪 Tests
+
+```bash
+npm test        # 234 checks
+```
+
+Not coverage theatre — each one pins a rule that would otherwise break silently:
+
+- Stage plans always sum to the quest length; levels never go backwards
+- Deeds are deterministic per day **and draw the same pool index in both languages**,
+  so Arabic shows the same deed translated, not a different one
+- A public profile card carries **no** private chronicle fields
+- Wrong password and unknown account map to the **same** message
+- `password1234` and `p4ssw0rd1234` are both rejected
+- The road never leaves the canvas, and neither does the furthest-offset marker
+- Mirroring is exact to floating point
+- A friendship has one id whichever way round two people met; a DM thread is the
+  same from either side; a friend request is not
+- Every string exists in both languages with matching placeholders
+
+Three real bugs were caught by these during development, including a placeholder
+dropped from an Arabic translation and a blocklist that let `password1234` through.
 
 ---
 
 ## Ideas worth building next
 
-- **Push notifications** for the daily deed (Firebase Cloud Messaging).
-- **Weekly reset** on the Fellowship board so "Hero of the Week" is genuinely weekly.
-- **AI-written deeds** — swap the template pool in `deedForDay` for a Claude call
-  that reads the goal and the last few chronicle entries.
-- **The Dragon speaks** — each category already has a named dragon that never
-  says a word. Let it taunt you on a stumble and concede after the Ordeal.
-- **The sealed letter** — write to your future self at The Mentor stage; it
-  opens on the completion screen, inside the confetti.
-- **The Shadow** — race your own past pace, replayed from `deeds` timestamps.
-- **Fellowship raids** — a shared enemy so strong members pull weak ones up
-  instead of lapping them.
-- **Live companion positions** — companion markers update on read; a Firestore
-  `onSnapshot` listener would make the road move while you watch it.
-- **Shareable journey card** — export the five-stage map as an image.
-- **More languages** — the hard part is done. `Lang` is a union type and
-  `Localized` is a two-key object; adding a third locale is a type error the
-  compiler will walk you through, and `npm test` will tell you what is missing.
+- **The Dragon speaks** — each category has a named dragon that never says a word.
+  Let it taunt you on a stumble and concede after the Ordeal
+- **The sealed letter** — write to your future self at the Learn stage; it opens on
+  the completion screen, inside the confetti
+- **The Shadow** — race your own past pace, replayed from `deeds` timestamps
+- **Fellowship raids** — a shared enemy, so strong members pull weak ones up
+- **Moderation** — a classifier pass on titles and chat before public display
+- **More languages** — `Lang` is a union and `Localized` a two-key object; adding a
+  third is a type error the compiler walks you through
