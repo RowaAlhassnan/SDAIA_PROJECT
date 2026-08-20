@@ -405,3 +405,6 @@ dropped from an Arabic translation and a blocklist that let `password1234` throu
 - **Moderation** — a classifier pass on titles and chat before public display
 - **More languages** — `Lang` is a union and `Localized` a two-key object; adding a
   third is a type error the compiler walks you through
+
+
+  @SDAIAAcademy
