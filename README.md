@@ -20,6 +20,8 @@ message them, race them, and see at a glance who is ahead.
 **ولن تسير وحدك.** أضف صديقًا باسم المستخدم فيظهر على خريطتك، يسير الطريق نفسه
 بخطاه. تبنّيا أهداف بعضكما، وتراسلا، وشاهد من المتقدّم.
 
+`Next.js 15` · `TypeScript` · `Firebase` · `Tailwind v4` · `Gemini`
+**·** bilingual **EN / AR** with real RTL **·** **235 tests**
 
 </div>
 
@@ -399,15 +401,3 @@ dropped from an Arabic translation and a blocklist that let `password1234` throu
 - **Moderation** — a classifier pass on titles and chat before public display
 - **More languages** — `Lang` is a union and `Localized` a two-key object; adding a
   third is a type error the compiler walks you through
-
----
-
-## Acknowledgements
-
-<a href="https://github.com/SDAIAAcademy">
-  <img src="https://github.com/SDAIAAcademy.png" width="56" align="left" style="margin-right:12px" />
-</a>
-
-Built at **[SDAIA Academy](https://github.com/SDAIAAcademy)** 
-
-بُني في **[أكاديمية سدايا](https://github.com/SDAIAAcademy)** .
