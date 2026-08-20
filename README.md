@@ -13,17 +13,13 @@ write one honest line about why: your streak survives, and your excuse becomes
 your map, moving along the same road at their own pace. Adopt each other's goals,
 message them, race them, and see at a glance who is ahead.
 
-لأهدافك التي تبدأها من جديد كل مرة... ومع من يسير بجانبك:
+**للهدف الذي تبدأه من جديد كل مرة — ومعك من يسير بجانبك.** سمِّه مرة واحدة، فيصير
+رحلة من خمس مراحل ولها نهاية. احضر واكسب خبرة، وإذا تعثّرت فاكتب سطرًا صادقًا:
+تتابعك ينجو، وعذرك يتحوّل إلى **حكمة** بدل الشعور بالذنب.
 
-سمِّ هدفك مرة واحدة: ليتحول من مجرد فكرة إلى رحلة واضحة من خمس مراحل، تمشيها بثبات حتى تصل إلى نهايتها.
+**ولن تسير وحدك.** أضف صديقًا باسم المستخدم فيظهر على خريطتك، يسير الطريق نفسه
+بخطاه. تبنّيا أهداف بعضكما، وتراسلا، وشاهد من المتقدّم.
 
-احضر واكتسب الخبرة: وإن تعثرت في الطريق، يكفيك أن تكتب سطرًا صادقًا؛ فاستمرارك هو الأهم، وعذرك سيتجلى كحكمة تُستفاد بدلاً من إحساس بالذنب.
-
-ولن تخوض الرحلة وحدك:
-أضف صديقًا باستخدام اسم المستخدم ليكون معك على الخريطة، يسير في الطريق نفسه بخطواته الخاصة. تبادلا تبنّي الأهداف، تواصلَا عبر الرسائل، وشاهدا من يتصدر المسار!
-
-`Next.js 15` · `TypeScript` · `Firebase` · `Tailwind v4` · `Gemini`
-**·** bilingual **EN / AR** with real RTL **·** **235 tests**
 
 </div>
 
@@ -284,8 +280,6 @@ Details that decide whether RTL is real or cosmetic:
 - **No flash of the wrong language** — the stored choice is applied before first
   paint, and swapped in a layout effect so hydration still matches
 
-`npm test` fails if any string is missing in either language, was left identical to
-its English source, or drops a `{placeholder}` its source uses.
 
 ---
 
@@ -406,9 +400,14 @@ dropped from an Arabic translation and a blocklist that let `password1234` throu
 - **More languages** — `Lang` is a union and `Localized` a two-key object; adding a
   third is a type error the compiler walks you through
 
+---
 
-  @SDAIAAcademy
-  [SDAIAAcademy](https://github.com/SDAIAAcademy)
-  
-  @SDAIAAcademy  
+## Acknowledgements
 
+<a href="https://github.com/SDAIAAcademy">
+  <img src="https://github.com/SDAIAAcademy.png" width="56" align="left" style="margin-right:12px" />
+</a>
+
+Built at **[SDAIA Academy](https://github.com/SDAIAAcademy)** 
+
+بُني في **[أكاديمية سدايا](https://github.com/SDAIAAcademy)** .
