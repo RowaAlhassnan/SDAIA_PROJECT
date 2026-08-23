@@ -84,7 +84,6 @@ function PublicProfile() {
                 {formatHandle(card.username)}
               </p>
             )}
-            <p className="gold-text display text-sm font-bold">{tl(prog.title)}</p>
             {card.tagline && (
               <p className="mt-2 text-sm text-parchment italic">“{card.tagline}”</p>
             )}
@@ -118,8 +117,7 @@ function PublicProfile() {
         </div>
       </Panel>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat icon="🌟" value={`Lv. ${prog.level}`} label={t("shell.xpUnit")} />
+      <div className="grid grid-cols-3 gap-3">
         <Stat icon="🔥" value={card.streak} label={t("dash.statStreak")} color="var(--color-ember)" />
         <Stat icon="⚔️" value={card.deeds} label={t("dash.statDeeds")} color="var(--color-arcane)" />
         <Stat icon="👑" value={card.questsDone} label={t("hall.statLegends")} />

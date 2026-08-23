@@ -7,14 +7,34 @@ import { useGame } from "@/components/game-provider";
 import { LanguageToggle, useLang } from "@/components/language-provider";
 import { Arrow, LinkButton, Panel } from "@/components/ui";
 import { Reveal, usePrefersReducedMotion } from "@/components/motion";
-import { STAGES } from "@/lib/journey";
+import { CATEGORIES, STAGES } from "@/lib/journey";
 import type { DictKey } from "@/lib/i18n";
+import type { QuestCategory } from "@/lib/types";
 
 const FEATURES: { icon: string; title: DictKey; body: DictKey; color: string }[] = [
   { icon: "⚡", title: "landing.f1.title", body: "landing.f1.body", color: "#f5c451" },
-  { icon: "📖", title: "landing.f2.title", body: "landing.f2.body", color: "#5fd6a5" },
-  { icon: "🐉", title: "landing.f3.title", body: "landing.f3.body", color: "#ff7a45" },
-  { icon: "🤝", title: "landing.f4.title", body: "landing.f4.body", color: "#a06bff" },
+  { icon: "🪄", title: "landing.f2.title", body: "landing.f2.body", color: "#64b5ff" },
+  { icon: "📖", title: "landing.f3.title", body: "landing.f3.body", color: "#5fd6a5" },
+  { icon: "🐉", title: "landing.f4.title", body: "landing.f4.body", color: "#ff7a45" },
+  { icon: "🏆", title: "landing.f5.title", body: "landing.f5.body", color: "#e8b4ff" },
+  { icon: "🤝", title: "landing.f6.title", body: "landing.f6.body", color: "#a06bff" },
+];
+
+/** The three moves that are the whole product, in order. */
+const STEPS: { n: string; title: DictKey; body: DictKey; color: string }[] = [
+  { n: "1", title: "landing.s1.title", body: "landing.s1.body", color: "#f5c451" },
+  { n: "2", title: "landing.s2.title", body: "landing.s2.body", color: "#5fd6a5" },
+  { n: "3", title: "landing.s3.title", body: "landing.s3.body", color: "#a06bff" },
+];
+
+/** The six roads, in the order the quest form offers them. */
+const ROADS: { id: QuestCategory; body: DictKey; color: string }[] = [
+  { id: "fitness", body: "landing.road.fitness", color: "#ff7a45" },
+  { id: "learning", body: "landing.road.learning", color: "#64b5ff" },
+  { id: "reading", body: "landing.road.reading", color: "#5fd6a5" },
+  { id: "mind", body: "landing.road.mind", color: "#a06bff" },
+  { id: "craft", body: "landing.road.craft", color: "#f5c451" },
+  { id: "custom", body: "landing.road.custom", color: "#e8b4ff" },
 ];
 
 /**
@@ -118,13 +138,18 @@ function Footer() {
   return (
     <footer className="mt-16 pb-10 text-center">
       <p className="text-sm text-muted">{line ? t(line) : "\u00A0"}</p>
+      <p className="mt-4 text-sm text-muted">{t("foot.love")}</p>
     </footer>
   );
 }
 
+/**
+ * The one name in the chronicle that is not the player's. It pays XP that is
+ * deliberately worth nothing — the joke only works if the counter never matters.
+ */
 export default function Landing() {
   const { hero, ready } = useGame();
-  const { t } = useLang();
+  const { t, tl } = useLang();
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:py-16">
@@ -155,10 +180,7 @@ export default function Landing() {
       </header>
 
       <section className="animate-rise mt-14 text-center sm:mt-24">
-        <p className="text-[11px] uppercase tracking-[0.35em] text-gold/80">
-          {t("landing.eyebrow")}
-        </p>
-        <h1 className="display mx-auto mt-4 max-w-3xl text-4xl leading-[1.15] font-black sm:text-6xl">
+        <h1 className="display mx-auto max-w-3xl text-4xl leading-[1.15] font-black sm:text-6xl">
           {t("landing.h1a")}
           <br />
           <span className="gold-text">{t("landing.h1b")}</span>
@@ -190,6 +212,36 @@ export default function Landing() {
 
       <Reveal className="mt-20 sm:mt-28">
         <h2 className="display text-center text-2xl font-bold sm:text-3xl">
+          {t("landing.howTitle")}
+        </h2>
+        <p className="mt-2 text-center text-sm text-muted">{t("landing.howSub")}</p>
+      </Reveal>
+
+      <section className="mt-8 grid gap-4 sm:grid-cols-3">
+        {STEPS.map((st, i) => (
+          <Reveal key={st.n} delay={i * 110}>
+            <Panel glow={st.color} className="h-full">
+              <span
+                className="display grid size-9 place-items-center rounded-full text-sm font-black"
+                style={{
+                  color: st.color,
+                  background: `${st.color}1f`,
+                  border: `1px solid ${st.color}55`,
+                }}
+              >
+                {st.n}
+              </span>
+              <h3 className="display mt-3 text-base font-bold" style={{ color: st.color }}>
+                {t(st.title)}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{t(st.body)}</p>
+            </Panel>
+          </Reveal>
+        ))}
+      </section>
+
+      <Reveal className="mt-20 sm:mt-28">
+        <h2 className="display text-center text-2xl font-bold sm:text-3xl">
           {t("landing.stagesTitle")}
         </h2>
         <p className="mt-2 text-center text-sm text-muted">{t("landing.stagesSub")}</p>
@@ -198,7 +250,14 @@ export default function Landing() {
         </div>
       </Reveal>
 
-      <section className="mt-20 grid gap-4 sm:mt-28 sm:grid-cols-2">
+      <Reveal className="mt-20 sm:mt-28">
+        <h2 className="display text-center text-2xl font-bold sm:text-3xl">
+          {t("landing.skillsTitle")}
+        </h2>
+        <p className="mt-2 text-center text-sm text-muted">{t("landing.skillsSub")}</p>
+      </Reveal>
+
+      <section className="mt-8 grid gap-4 sm:grid-cols-2">
         {FEATURES.map((f, i) => (
           <Reveal key={f.title} delay={i * 90}>
             <Panel glow={f.color} className="flex h-full gap-4">
@@ -220,25 +279,36 @@ export default function Landing() {
         ))}
       </section>
 
-      <Reveal className="mt-20 text-center sm:mt-28">
-        <Panel className="!py-12">
-          <span className="animate-float inline-block text-5xl" aria-hidden>
-            👑
-          </span>
-          <h2 className="display mt-4 text-2xl font-bold sm:text-3xl">
-            {t("landing.closeTitle")}
-          </h2>
-          <p className="mx-auto mt-3 max-w-lg text-sm text-muted">
-            {t("landing.closeBody")}
-          </p>
-          <LinkButton
-            href={hero ? "/dashboard" : "/auth"}
-            className="mt-7 px-7 py-3 text-base hover:scale-[1.03]"
-          >
-            {hero ? t("landing.ctaReturn") : t("auth.tabIn")} ✦
-          </LinkButton>
-        </Panel>
+      <Reveal className="mt-20 sm:mt-28">
+        <h2 className="display text-center text-2xl font-bold sm:text-3xl">
+          {t("landing.roadsTitle")}
+        </h2>
+        <p className="mt-2 text-center text-sm text-muted">{t("landing.roadsSub")}</p>
       </Reveal>
+
+      <section className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {ROADS.map((r, i) => {
+          const cat = CATEGORIES[r.id];
+          return (
+            <Reveal key={r.id} delay={i * 70}>
+              <Panel glow={r.color} className="h-full">
+                <span className="flex items-center gap-2">
+                  <span className="text-2xl" aria-hidden>
+                    {cat.icon}
+                  </span>
+                  <span className="display text-base font-bold" style={{ color: r.color }}>
+                    {tl(cat.name)}
+                  </span>
+                </span>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{t(r.body)}</p>
+                <p className="mt-3 text-xs text-gold/75">
+                  {t("landing.stops", { blocker: tl(cat.blocker) })}
+                </p>
+              </Panel>
+            </Reveal>
+          );
+        })}
+      </section>
 
       <Footer />
     </div>

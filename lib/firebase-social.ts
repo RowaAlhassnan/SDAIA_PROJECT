@@ -9,7 +9,6 @@ import {
   onSnapshot,
   orderBy,
   query,
-  serverTimestamp,
   setDoc,
   updateDoc,
   where,
@@ -175,34 +174,6 @@ export const social = {
       )
     );
     return () => stops.forEach((s) => s());
-  },
-
-  /* ---------------- lobby ---------------- */
-
-  async sendLobbyMessage(m: ChatMessage) {
-    await setDoc(doc(firebaseDb(), "lobby", m.id), m);
-  },
-
-  subscribeLobby(cb: (m: ChatMessage[]) => void) {
-    return onSnapshot(
-      query(collection(firebaseDb(), "lobby"), orderBy("at", "desc"), limit(CHAT_WINDOW)),
-      (snap) => cb(snap.docs.map((d) => d.data() as ChatMessage).reverse()),
-      (e) => log.error("lobby stream:", e)
-    );
-  },
-
-  async setTyping(uid: string, name: string, typing: boolean) {
-    const ref = doc(firebaseDb(), "typing", uid);
-    if (typing) await setDoc(ref, { uid, name, at: Date.now(), _s: serverTimestamp() });
-    else await deleteDoc(ref).catch(() => {});
-  },
-
-  subscribeTyping(cb: (who: { uid: string; name: string; at: number }[]) => void) {
-    return onSnapshot(
-      collection(firebaseDb(), "typing"),
-      (snap) => cb(snap.docs.map((d) => d.data() as { uid: string; name: string; at: number })),
-      (e) => log.error("typing stream:", e)
-    );
   },
 
   /* ---------------- direct messages ---------------- */

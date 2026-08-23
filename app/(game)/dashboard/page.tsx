@@ -75,11 +75,7 @@ export default function Dashboard() {
       </section>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat
-          icon="🌟"
-          value={t("dash.statLevel", { n: prog.level })}
-          label={tl(prog.title)}
-        />
+        <Stat icon="🌟" value={prog.level} label={t("dash.levelLabel")} />
         <Stat
           icon="🔥"
           value={hero.streak}

@@ -31,7 +31,6 @@ export const DICT = {
   "nav.today": { en: "Today", ar: "اليوم" },
   "nav.quests": { en: "Journeys", ar: "الرحلات" },
   "nav.hall": { en: "Hall", ar: "القاعة" },
-  "shell.level": { en: "Lv.{n} · {title}", ar: "م.{n} · {title}" },
   "shell.xpTotal": { en: "{n} XP", ar: "{n} خبرة" },
   "shell.xpUnit": { en: "XP", ar: "خبرة" },
   "shell.toNext": { en: "{n} to Lv.{lvl}", ar: "{n} للمستوى {lvl}" },
@@ -41,55 +40,119 @@ export const DICT = {
   "shell.langTip": { en: "Switch language", ar: "تبديل اللغة" },
 
   /* ---------------- landing ---------------- */
-  "landing.eyebrow": { en: "The Chronicle of You", ar: "سجلّ حياتك" },
   "landing.h1a": {
-    en: "Your life is already a hero's journey.",
-    ar: "حياتك رحلة بطل بالفعل.",
+    en: "One goal, one step a day.",
+    ar: "هدف واحد، خطوة كل يوم.",
   },
-  "landing.h1b": { en: "It just has no XP bar yet.", ar: "ينقصها فقط شريط خبرة." },
+  "landing.h1b": {
+    en: "Until it is actually done.",
+    ar: "إلى أن تُنجزه فعلًا.",
+  },
   "landing.sub": {
-    en: "Name a real goal — lose the weight, learn the language, finish the book. You Can breaks it into the five stages every myth is made of, and pays you for walking them.",
-    ar: "سمِّ هدفًا حقيقيًا — أنقص الوزن، تعلّم اللغة، أنهِ الكتاب. يقسّم «تقدر» هدفك إلى المراحل الخمس التي تُصنع منها كل أسطورة، ويكافئك على قطعها.",
+    en: "You Can is a goal tracker. Name something you want to finish ( read the book, run 5K, learn a new language ) and it becomes one small task a day, worth XP every time you do it, all the way to a real last day.",
+    ar: "«تقدر» تطبيق يساعدك على إنهاء هدف واحد. اكتب ما تريد إنجازه (إنهاء كتاب، الجري ٥ كم، تعلّم لغة) فيقسّمه التطبيق إلى مهمة صغيرة كل يوم، وتكسب نقاط خبرة كلما أنجزت مهمة، إلى أن تصل إلى اليوم الأخير.",
   },
   "landing.ctaReturn": { en: "Return to the road", ar: "عد إلى الطريق" },
-  "landing.note": {
-    en: "Free to join. Your chronicle is saved to your account, so it follows you to any device.",
-    ar: "الانضمام مجاني. يُحفظ سجلّك في حسابك، فيتبعك إلى أي جهاز.",
-  },
+  "landing.note": { en: "Start from here", ar: "ابدأ من هنا" },
   "landing.continueAs": { en: "Continue as {name}", ar: "أكمل باسم {name}" },
+  "landing.howTitle": { en: "How it works", ar: "كيف يعمل التطبيق" },
+  "landing.howSub": {
+    en: "Three moves. The rest of the app exists to keep you doing the second one.",
+    ar: "ثلاث خطوات فقط. وكل ما في التطبيق موجود ليساعدك على الاستمرار في الخطوة الثانية.",
+  },
+  "landing.s1.title": { en: "Name a goal that can end", ar: "اختر هدفًا له نهاية" },
+  "landing.s1.body": {
+    en: "Not a habit you do forever — something with a finish line. Write it yourself, or type a vague wish and let the app turn it into a clear goal with a length between 14 and 90 days.",
+    ar: "ليس عادة تكرّرها إلى الأبد، بل هدف تستطيع إنهاءه. اكتبه بنفسك، أو اكتب رغبة عامة ويحوّلها التطبيق إلى هدف واضح مدّته بين ١٤ و٩٠ يومًا.",
+  },
+  "landing.s2.title": { en: "Do one small thing a day", ar: "أنجز مهمة صغيرة كل يوم" },
+  "landing.s2.body": {
+    en: "Each day hands you a single task. Mark it done and you earn XP. Miss it and you write one line about what got in the way — that earns Wisdom, and your streak keeps going.",
+    ar: "يعطيك التطبيق مهمة واحدة كل يوم. إذا أنجزتها تكسب نقاط خبرة. وإذا فاتتك، اكتب سطرًا واحدًا عن سبب ذلك، فتكسب نقاط حكمة ولا ينقطع تتابعك.",
+  },
+  "landing.s3.title": { en: "Reach the last day", ar: "أكمل حتى اليوم الأخير" },
+  "landing.s3.body": {
+    en: "Your days add up across five stages, you level up, badges unlock, and the journey closes for real when the goal is finished — not when you get bored of the app.",
+    ar: "أيامك تتجمّع عبر خمس مراحل، فترتفع مستوياتك وتحصل على أوسمة. ولا تنتهي الرحلة إلا عندما تنهي هدفك فعلًا.",
+  },
   "landing.stagesTitle": { en: "The five stages", ar: "المراحل الخمس" },
   "landing.stagesSub": {
-    en: "Same skeleton as every story you have ever loved. Now with your name in it.",
-    ar: "الهيكل نفسه لكل قصة أحببتها. الآن باسمك أنت.",
+    en: "Long efforts are not one flat stretch — they move through the same five phases every time. Knowing which one you are standing in tells you what to do next.",
+    ar: "أي هدف طويل يمرّ بخمس مراحل متشابهة. ومعرفة المرحلة التي أنت فيها تجعلك تعرف ما الذي تفعله بعدها.",
   },
-  "landing.f1.title": { en: "Every day is a quest", ar: "كل يوم مهمة" },
+  "landing.skillsTitle": {
+    en: "What the app actually does",
+    ar: "ماذا يقدّم لك التطبيق",
+  },
+  "landing.skillsSub": {
+    en: "Six parts, all of them working on the same thing: getting you to the last day.",
+    ar: "ستة أشياء، كلها لغرض واحد: أن تصل إلى اليوم الأخير.",
+  },
+  "landing.f1.title": { en: "A goal, broken into days", ar: "هدفك مقسّم إلى أيام" },
   "landing.f1.body": {
-    en: "Your goal becomes a daily deed with real XP attached. Show up, get paid. Levels 1 through 15, from Wanderer to The Eternal.",
-    ar: "يتحوّل هدفك إلى فعل يومي بخبرة حقيقية. احضر، واقبض. خمسة عشر مستوى من «تائه» إلى «الخالد».",
+    en: "Name your goal and it becomes one concrete deed a day, each worth real XP. Fifteen levels carry you from Wanderer to The Master, and the bar moves the moment you check in.",
+    ar: "اكتب هدفك فيقسّمه التطبيق إلى فعل واحد واضح كل يوم، ولكل فعل نقاط خبرة. هناك ١٥ مستوى تبدأ من «تائه» وتنتهي بـ«الماهر»، ويتقدّم الشريط فور تسجيل إنجازك.",
   },
-  "landing.f2.title": { en: "Failure pays too", ar: "الفشل يُدفع عنه أيضًا" },
+  "landing.f2.title": { en: "It sharpens the goal for you", ar: "يحوّل رغبتك إلى هدف واضح" },
   "landing.f2.body": {
-    en: "Missed a day? Write what it taught you and collect Wisdom instead. Your streak survives. Guilt is not a game mechanic here.",
-    ar: "فاتك يوم؟ اكتب ما علّمك إياه واقبض حكمة بدلًا منه. تتابعك ينجو. الشعور بالذنب ليس آلية لعب هنا.",
+    en: "Type a vague intention — get fit, read more — and it comes back as one finishable goal: a category, a length between 14 and 90 days, and a line in your own voice on why it matters.",
+    ar: "اكتب رغبة عامة مثل «أريد أن أصبح رياضيًّا» أو «أريد أن أقرأ أكثر»، فيعيدها لك هدفًا واضحًا: نوعه، ومدّته بين ١٤ و٩٠ يومًا، وجملة بكلماتك أنت عن سبب أهميته لك.",
   },
-  "landing.f3.title": { en: "Stage four is the hard one", ar: "المرحلة الرابعة هي الأصعب" },
+  "landing.f3.title": { en: "Failure pays too", ar: "اليوم الذي يفوتك لا يضيع" },
   "landing.f3.body": {
-    en: "Stage four makes you do the exact thing you have been avoiding. Every journey has a dragon, and it usually has your face.",
-    ar: "المرحلة الرابعة تجبرك على فعل ما كنت تتجنّبه بالضبط. لكل رحلة تنين، وغالبًا ما يحمل وجهك.",
+    en: "Miss a day and you write what it taught you instead. That earns Wisdom and keeps the streak alive — the miss becomes a page in the chronicle, not a broken chain.",
+    ar: "إذا فاتك يوم، اكتب ما تعلّمته منه. ستحصل على نقاط حكمة ولن ينقطع تتابعك، فيصبح اليوم الفائت جزءًا من قصتك بدل أن يوقفها.",
   },
-  "landing.f4.title": { en: "Walk it with people", ar: "سِر مع الآخرين" },
+  "landing.f4.title": { en: "It names what will stop you", ar: "يخبرك بما قد يوقفك" },
   "landing.f4.body": {
-    en: "Add a friend by @username and they appear on your map, walking their own road. Adopt each other's goals and see who is ahead.",
-    ar: "أضف صديقًا باسم المستخدم فيظهر على خريطتك، يسير دربه الخاص. تبنّيا أهداف بعضكما وشاهد من المتقدّم.",
+    en: "Every kind of goal has a predictable reason people quit: comfort for fitness, distraction for reading, the blank page for making things. The app names yours from the start, and the Push Through stage puts you in front of it on purpose.",
+    ar: "لكل نوع من الأهداف سبب معروف يجعل الناس يتوقّفون: الراحة في الرياضة، والتشتّت في القراءة، والصفحة البيضاء في الأعمال الإبداعية. يوضّح لك التطبيق سببك من البداية، ثم تأتي مرحلة «اصمد» لتضعك أمامه مباشرة.",
   },
-  "landing.closeTitle": {
-    en: "Most people quit on day nine.",
-    ar: "أغلب الناس ينسحبون في اليوم التاسع.",
+  "landing.f5.title": { en: "A hall that keeps score", ar: "قاعة تجمع إنجازاتك" },
+  "landing.f5.body": {
+    en: "Fifteen badges across bronze, silver, gold and mythic, plus the title you have earned and every stage you have cleared — kept in one hall, on a profile you can share by link.",
+    ar: "١٥ وسامًا بين برونزي وفضّي وذهبي وأسطوري، مع لقبك الحالي والمراحل التي أنهيتها، كلها في صفحة واحدة يمكنك مشاركتها برابط.",
   },
-  "landing.closeBody": {
-    en: "Day nine is not failure — it is Practice, stage two of five, exactly where the story says it should hurt. Knowing that is the whole trick.",
-    ar: "اليوم التاسع ليس فشلًا — إنه «تدرّب»، المرحلة الثانية من خمس، تمامًا حيث تقول القصة إنه يجب أن يؤلم. معرفة ذلك هي الحيلة كلها.",
+  "landing.f6.title": { en: "Walk it with people", ar: "أنجز مع أصدقائك" },
+  "landing.f6.body": {
+    en: "Add friends by @username and watch them move on your map. Adopt each other's goals, open a shared room, or send a direct message — with live presence, so you know who is on the road right now.",
+    ar: "أضف أصدقاءك باسم المستخدم لتتابع تقدّمهم على خريطتك. يمكنكم تبنّي أهداف بعضكم، أو فتح غرفة مشتركة، أو تبادل رسائل مباشرة، مع معرفة من هو متصل الآن.",
   },
+
+  "landing.roadsTitle": { en: "Six roads you can walk", ar: "ستة أنواع من الأهداف" },
+  "landing.roadsSub": {
+    en: "Pick the kind of goal you are chasing. Each one comes with its own daily tasks — and its own usual reason people give up.",
+    ar: "اختر نوع هدفك. لكل نوع مهامّه اليومية، والسبب الذي يجعل الناس يتوقّفون فيه عادة.",
+  },
+  "landing.stops": {
+    en: "Usually stopped by: {blocker}",
+    ar: "ما يوقف الناس عادة: {blocker}",
+  },
+  "landing.road.fitness": {
+    en: "Move the body — the weight, the strength, the run you keep postponing.",
+    ar: "كل ما يخصّ جسدك: الوزن، أو اللياقة، أو الجري الذي تؤجّله.",
+  },
+  "landing.road.learning": {
+    en: "Learn the language, the instrument, the craft you have wanted for years.",
+    ar: "تعلّم لغة أو مهارة أردتها منذ سنوات.",
+  },
+  "landing.road.reading": {
+    en: "Finish the book. Then the next one. Pages counted, not promised.",
+    ar: "أنهِ الكتاب، ثم الذي بعده. صفحات تُحسب فعلًا، لا وعود.",
+  },
+  "landing.road.mind": {
+    en: "Calm, focus, sleep, mood — the quiet work nobody sees you do.",
+    ar: "الهدوء والتركيز والنوم والمزاج: العمل الذي لا يراه أحد.",
+  },
+  "landing.road.craft": {
+    en: "Make the thing and ship it — the album, the app, the first chapter.",
+    ar: "اصنع شيئًا وأنجزه: تطبيق، أو أول فصل من كتاب.",
+  },
+  "landing.road.custom": {
+    en: "Anything the other five missed. You name the goal, and you name what will get in the way.",
+    ar: "أي هدف آخر لا يدخل في الأنواع الخمسة. أنت تحدّد الهدف، وتحدّد ما قد يعيقك.",
+  },
+  "foot.love": { en: "Made with love by Rowa", ar: "صُنع بحبّ من قِبل رواء" },
   "foot.0": {
     en: "You reached the bottom of the page. That counts. +1 XP.",
     ar: "وصلت إلى نهاية الصفحة. هذا يُحتسب. +1 خبرة.",
@@ -135,6 +198,7 @@ export const DICT = {
     ar: "فعل واحد ينتظرك، {name}.",
   },
   "dash.statLevel": { en: "Lv. {n}", ar: "المستوى {n}" },
+  "dash.levelLabel": { en: "level", ar: "المستوى" },
   "dash.statStreak": { en: "day streak", ar: "يوم تتابع" },
   "dash.statWisdom": { en: "wisdom", ar: "حكمة" },
   "dash.statDeeds": { en: "deeds done", ar: "أفعال منجزة" },
@@ -166,7 +230,7 @@ export const DICT = {
   "quests.title": { en: "Your journeys", ar: "رحلاتك" },
   "quests.new": { en: "+ New journey", ar: "+ رحلة جديدة" },
   "quests.formEyebrow": { en: "Answer the call", ar: "لبِّ النداء" },
-  "quests.formTitle": { en: "Name your dragon", ar: "سمِّ تنينك" },
+  "quests.formTitle": { en: "Name the goal", ar: "سمِّ الهدف" },
   "quests.goal": { en: "The goal", ar: "الهدف" },
   "quests.goalHint": {
     en: "Say it the way you would say it to a friend.",
@@ -213,8 +277,8 @@ export const DICT = {
   /* ---------------- quest detail ---------------- */
   "quest.back": { en: "All journeys", ar: "كل الرحلات" },
   "quest.facing": {
-    en: "You are facing {dragon}. {done} of {total} deeds walked · {lessons} gathered.",
-    ar: "أنت تواجه {dragon}. قطعت {done} من {total} فعل · جمعت {lessons}.",
+    en: "What usually stops this: {blocker}. {done} of {total} days done · {lessons} gathered.",
+    ar: "ما يوقف الناس عادة: {blocker}. أنجزت {done} يومًا من {total} · جمعت {lessons}.",
   },
   "quest.lessonsOne": { en: "1 lesson", ar: "درسًا واحدًا" },
   "quest.lessonsMany": { en: "{n} lessons", ar: "{n} درسًا" },
@@ -289,18 +353,7 @@ export const DICT = {
   "presence.join": { en: "Join", ar: "انضم" },
   "presence.nobody": { en: "Nobody else is here right now.", ar: "لا أحد هنا الآن." },
   "presence.countOnline": { en: "{n} online", ar: "{n} متصل" },
-  "lobby.title": { en: "The Lobby", ar: "الساحة" },
-  "lobby.eyebrow": { en: "Everyone on the road", ar: "الجميع على الطريق" },
-  "lobby.placeholder": { en: "Say something…", ar: "قل شيئًا…" },
   "lobby.send": { en: "Send", ar: "إرسال" },
-  "lobby.empty": {
-    en: "No one has spoken yet. Be the first.",
-    ar: "لم يتكلّم أحد بعد. كن الأول.",
-  },
-  "lobby.typingOne": { en: "{name} is typing…", ar: "{name} يكتب…" },
-  "lobby.typingMany": { en: "{n} people are typing…", ar: "{n} أشخاص يكتبون…" },
-  "lobby.invite": { en: "Invite to a session", ar: "ادعُ إلى جلسة" },
-  "lobby.invited": { en: "Invitation sent to {name}", ar: "أُرسلت الدعوة إلى {name}" },
 
   /* ---------------- direct messages ---------------- */
   "dm.title": { en: "Messages", ar: "الرسائل" },
@@ -318,6 +371,16 @@ export const DICT = {
   },
   "dm.open": { en: "Message", ar: "مراسلة" },
   "dm.back": { en: "All conversations", ar: "كل المحادثات" },
+
+  /* ---------------- notifications ---------------- */
+  "notify.requestTitle": { en: "{name} wants to walk with you", ar: "{name} يريد السير معك" },
+  "notify.requestBody": { en: "Open Friends to accept.", ar: "افتح الأصدقاء للقبول." },
+  "notify.dmTitle": { en: "Message from {name}", ar: "رسالة من {name}" },
+  "notify.acceptedTitle": { en: "{name} accepted", ar: "قَبِل {name}" },
+  "notify.acceptedBody": {
+    en: "You will see each other on the map now.",
+    ar: "سترى كل منكما الآخر على الخريطة الآن.",
+  },
 
   /* ---------------- friend requests ---------------- */
   "req.incoming": { en: "Wants to walk with you", ar: "يريد السير معك" },
@@ -387,7 +450,12 @@ export const DICT = {
     en: "Could not check availability — you can still try it.",
     ar: "تعذّر التحقق من التوفّر — لا يزال بإمكانك تجربته.",
   },
-  "user.none": { en: "No username yet", ar: "لا اسم مستخدم بعد" },
+  "gate.title": { en: "Pick your username", ar: "اختر اسم المستخدم" },
+  "gate.body": {
+    en: "It is your account's id — how friends find you and what your profile link uses. You need one before you can go on.",
+    ar: "هو معرّف حسابك — به يجدك أصدقاؤك، وعليه يقوم رابط ملفك. تحتاج إليه قبل أن تكمل.",
+  },
+  "gate.busy": { en: "Claiming…", ar: "جارٍ الحجز…" },
   "user.claim": { en: "Claim it", ar: "احجزه" },
 
   /* ---------------- profile ---------------- */
@@ -398,10 +466,6 @@ export const DICT = {
   "profile.save": { en: "Save", ar: "حفظ" },
   "profile.cancel": { en: "Cancel", ar: "إلغاء" },
   "profile.tagline": { en: "One line about your quest", ar: "سطر واحد عن رحلتك" },
-  "profile.taglinePlaceholder": {
-    en: "Chasing a 5k and losing to my own excuses.",
-    ar: "أطارد خمسة كيلومترات وأخسر أمام أعذاري.",
-  },
   "profile.taglineHint": { en: "{n} characters left", ar: "بقي {n} حرفًا" },
   "profile.share": { en: "Share my profile", ar: "شارك ملفي" },
   "profile.copied": { en: "Copied", ar: "نُسخ" },
@@ -581,26 +645,15 @@ export const DICT = {
     en: "What the falls taught you",
     ar: "ما علّمتك إياه السقطات",
   },
-  "hall.scrolls": { en: "Wisdom scrolls · {n} pts", ar: "لفائف الحكمة · {n} نقطة" },
-  "hall.scrollsEmptyTitle": { en: "No scrolls yet", ar: "لا لفائف بعد" },
+  "hall.scrolls": { en: "Wisdom scrolls · {n} pts", ar: "الحِكم · {n} نقطة" },
+  "hall.scrollsEmptyTitle": { en: "No scrolls yet", ar: "لا حِكم بعد" },
   "hall.scrollsEmptyBody": {
     en: "When you miss a day, write down why instead of feeling bad about it. That entry lands here, and it is worth points.",
-    ar: "حين يفوتك يوم، اكتب السبب بدل أن تشعر بالسوء. يهبط ذلك المدخل هنا، وله نقاط.",
+    ar: "حين يفوتك يوم، اكتب السبب بدل أن تشعر بالسوء. يعرض ذلك المدخل هنا، وله نقاط.",
   },
   "hall.forgottenRoad": { en: "a forgotten road", ar: "درب منسي" },
-  "hall.ladder": { en: "The ladder", ar: "السلّم" },
-  "hall.titles": { en: "Titles", ar: "الألقاب" },
-  "hall.levelShort": { en: "Lv.{n}", ar: "م.{n}" },
-  "hall.xpShort": { en: "{n} XP", ar: "{n} خبرة" },
-  "hall.saveData": { en: "Save data · {where}", ar: "بيانات الحفظ · {where}" },
-  "hall.saveFirebase": { en: "Firebase", ar: "فايربيس" },
-  "hall.saveLocal": { en: "this browser only", ar: "هذا المتصفح فقط" },
-  "hall.reset": { en: "Start a new chronicle", ar: "ابدأ سجلًا جديدًا" },
-  "hall.resetYes": { en: "Yes, burn the chronicle", ar: "نعم، أحرق السجل" },
-  "hall.resetNo": { en: "Keep my legend", ar: "احتفظ بأسطورتي" },
 
   /* ---------------- sign in / sign up ---------------- */
-  "auth.title": { en: "Your chronicle, kept safe", ar: "سجلّك، محفوظًا" },
   "auth.subtitleIn": { en: "Sign in to continue your journey.", ar: "سجّل الدخول لمتابعة رحلتك." },
   "auth.subtitleUp": {
     en: "Create an account so your legend survives this device.",
@@ -627,10 +680,6 @@ export const DICT = {
     ar: "إن كان لهذا البريد حساب، فرابط إعادة التعيين في طريقه إليه.",
   },
   "auth.resetNeedEmail": { en: "Enter your email first.", ar: "أدخل بريدك أولًا." },
-  "auth.needAccount": {
-    en: "An account is needed to play — it is what keeps your journey safe.",
-    ar: "الحساب مطلوب للعب — فهو ما يحفظ رحلتك.",
-  },
   "auth.notConfigured": {
     en: "Sign-in is not configured for this deployment yet.",
     ar: "لم يُهيّأ تسجيل الدخول لهذا النشر بعد.",
@@ -702,8 +751,8 @@ export const DICT = {
     ar: "لا يوجد اتصال. تحقّق من الشبكة وحاول مجددًا.",
   },
   "auth.errReauth": {
-    en: "For your security, sign in again before doing that.",
-    ar: "لأمانك، سجّل الدخول مجددًا قبل تنفيذ ذلك.",
+    en: "Please sign in again, then retry — this action needs a fresh login.",
+    ar: "سجّل الدخول من جديد ثم أعد المحاولة — هذا الإجراء يتطلّب تسجيلًا حديثًا.",
   },
   "auth.errDisabled": { en: "This account has been disabled.", ar: "تم تعطيل هذا الحساب." },
   "auth.errNotEnabled": {
@@ -715,31 +764,9 @@ export const DICT = {
     ar: "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
   },
 
-  "auth.verifyTitle": { en: "Confirm your email", ar: "أكّد بريدك الإلكتروني" },
-  "auth.verifyBody": {
-    en: "We sent a link to {email}. Confirming it lets you recover your account if you lose your password.",
-    ar: "أرسلنا رابطًا إلى {email}. تأكيده يتيح لك استعادة حسابك إن نسيت كلمة المرور.",
-  },
-  "auth.verifyResend": { en: "Send it again", ar: "أعد الإرسال" },
-  "auth.verifySent": { en: "Sent. Check your inbox.", ar: "أُرسل. تفقّد بريدك." },
-  "auth.verified": { en: "Email confirmed", ar: "تم تأكيد البريد" },
 
-  "auth.deleteTitle": { en: "Delete account", ar: "حذف الحساب" },
-  "auth.deleteBody": {
-    en: "This erases your hero, every quest, and every lesson you wrote. It cannot be undone.",
-    ar: "سيؤدي هذا إلى محو بطلك وكل رحلاتك وكل درس كتبته. لا يمكن التراجع.",
-  },
-  "auth.deleteConfirm": { en: "Delete everything", ar: "احذف كل شيء" },
-  "auth.deleteCancel": { en: "Keep my account", ar: "احتفظ بحسابي" },
 
   /* ---------------- account & connection ---------------- */
-  "acct.title": { en: "Account", ar: "الحساب" },
-  "acct.anonymous": { en: "Guest chronicle", ar: "سجل ضيف" },
-  "acct.anonymousBody": {
-    en: "This chronicle lives only on this device. Sign in to keep it, and to reach it from your phone.",
-    ar: "هذا السجل موجود على هذا الجهاز فقط. سجّل الدخول للاحتفاظ به والوصول إليه من هاتفك.",
-  },
-  "acct.signedInAs": { en: "Signed in as {who}", ar: "مسجّل الدخول باسم {who}" },
   "acct.signOut": { en: "Sign out", ar: "تسجيل الخروج" },
   "acct.menu": { en: "Account", ar: "الحساب" },
   "acct.openMenu": { en: "Open the account menu", ar: "افتح قائمة الحساب" },
@@ -750,7 +777,6 @@ export const DICT = {
     ar: "هذا الجهاز يحمل النسخة الوحيدة — تسجيل الخروج يمحوها.",
   },
   "acct.settings": { en: "Account settings", ar: "إعدادات الحساب" },
-  "acct.syncing": { en: "Saved to the cloud", ar: "محفوظ في السحابة" },
   "acct.offline": { en: "Offline — changes will sync", ar: "غير متصل — ستُزامَن التغييرات" },
   "err.save": {
     en: "Could not save that. It will retry when you reconnect.",
@@ -780,10 +806,16 @@ export const DICT = {
     ar: "«{title}» — عدت بالإكسير. +{xp} خبرة.",
   },
   "toast.levelTitle": { en: "Level {n}", ar: "المستوى {n}" },
-  "toast.levelBody": { en: "You are now {title}.", ar: "أنت الآن {title}." },
+  "toast.levelBody": {
+    en: "The XP bar starts over from here.",
+    ar: "يبدأ شريط الخبرة من جديد من هنا.",
+  },
   "toast.badgeTitle": { en: "Badge: {name}", ar: "وسام: {name}" },
   "toast.startTitle": { en: "The story begins", ar: "تبدأ القصة" },
-  "toast.startBody": { en: "{name}, {title}.", ar: "{name}، {title}." },
+  "toast.startBody": {
+    en: "{name}, day one starts now.",
+    ar: "{name}، اليوم الأول يبدأ الآن.",
+  },
   "toast.questNewTitle": { en: "A new journey opens", ar: "تنفتح رحلة جديدة" },
   "toast.questNewBody": {
     en: "“{title}” — {days} days to the elixir.",
@@ -795,8 +827,8 @@ export const DICT = {
   "greet.1": { en: "The candle is still lit.", ar: "الشمعة ما زالت مضاءة." },
   "greet.2": { en: "Another page of the chronicle.", ar: "صفحة أخرى من السجل." },
   "greet.3": {
-    en: "The dragon has not moved. Neither have you — yet.",
-    ar: "التنين لم يتحرّك. وأنت أيضًا — حتى الآن.",
+    en: "The hard part has not moved. Neither have you — yet.",
+    ar: "الجزء الصعب لم يتحرّك. وأنت أيضًا — حتى الآن.",
   },
   "greet.4": {
     en: "Stories are built out of ordinary Tuesdays.",

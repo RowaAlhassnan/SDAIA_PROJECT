@@ -70,10 +70,6 @@ export class FirebaseBackend implements Backend {
   heartbeat = social.heartbeat;
   goOffline = social.goOffline;
   subscribePresence = social.subscribePresence;
-  sendLobbyMessage = social.sendLobbyMessage;
-  subscribeLobby = social.subscribeLobby;
-  setTyping = social.setTyping;
-  subscribeTyping = social.subscribeTyping;
   sendDirect = social.sendDirect;
   subscribeThreads = social.subscribeThreads;
   subscribeDirect = social.subscribeDirect;
@@ -245,10 +241,14 @@ export class FirebaseBackend implements Backend {
    */
   async claimUsername(username: string, uid: string, previous: string | null) {
     const db = firebaseDb();
+    const ref = doc(db, "usernames", username);
     try {
-      await setDoc(doc(db, "usernames", username), { username, uid, at: Date.now() });
+      await setDoc(ref, { username, uid, at: Date.now() });
     } catch {
-      return false; // taken
+      // Rejected because the name exists — which may mean it is already ours,
+      // and re-claiming a name you hold has to succeed, not read as taken.
+      const held = await getDoc(ref).catch(() => null);
+      return held?.exists() === true && (held.data() as { uid?: string }).uid === uid;
     }
     if (previous && previous !== username) {
       await deleteDoc(doc(db, "usernames", previous)).catch(() => {});

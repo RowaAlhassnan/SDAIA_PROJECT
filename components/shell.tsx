@@ -6,17 +6,18 @@ import { useEffect, useState } from "react";
 import { useGame } from "./game-provider";
 import { LanguageToggle, useLang } from "./language-provider";
 import { AccountMenu } from "./account-menu";
+import { useSocial } from "./social-provider";
 import { levelProgress } from "@/lib/journey";
 import { Bar } from "./ui";
 import { CountUp } from "./motion";
 import type { DictKey } from "@/lib/i18n";
 
-const NAV: { href: string; key: DictKey; icon: string }[] = [
+const NAV: { href: string; key: DictKey; icon: string; badge?: "requests" | "unread" }[] = [
   { href: "/dashboard", key: "nav.today", icon: "🕯️" },
   { href: "/quests", key: "nav.quests", icon: "🗺️" },
-  { href: "/friends", key: "nav.friends", icon: "🤝" },
+  { href: "/friends", key: "nav.friends", icon: "🤝", badge: "requests" },
   { href: "/lobby", key: "nav.lobby", icon: "💬" },
-  { href: "/messages", key: "nav.messages", icon: "✉️" },
+  { href: "/messages", key: "nav.messages", icon: "✉️", badge: "unread" },
   { href: "/hall", key: "nav.hall", icon: "🏆" },
 ];
 
@@ -38,11 +39,35 @@ function StreakFlame({ streak }: { streak: number }) {
   );
 }
 
+/** A count that only exists when there is something to count. */
+function Badge({ n, floating = false }: { n: number; floating?: boolean }) {
+  if (n <= 0) return null;
+  return (
+    <span
+      className={`grid min-w-[17px] place-items-center rounded-full bg-ember px-1 text-[10px] font-bold text-[#2c0d02] ${
+        floating ? "absolute -top-0.5 end-1/4 h-[17px]" : "ms-1.5 inline-grid h-[17px]"
+      }`}
+      aria-label={String(n)}
+    >
+      {n > 9 ? "9+" : n}
+    </span>
+  );
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const { ready, hero, online } = useGame();
+  const { pendingCount, unreadCount } = useSocial();
   const { t } = useLang();
   const pathname = usePathname();
   const [compact, setCompact] = useState(false);
+
+  // The tab title is the one signal that reaches someone working in another
+  // window, so it carries the same count as the badges.
+  useEffect(() => {
+    const total = pendingCount + unreadCount;
+    const base = document.title.replace(/^\(\d+\+?\)\s*/, "");
+    document.title = total > 0 ? `(${total > 9 ? "9+" : total}) ${base}` : base;
+  }, [pendingCount, unreadCount]);
 
   // The header condenses once you start scrolling, giving the content room.
   useEffect(() => {
@@ -146,6 +171,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   {n.icon}
                 </span>
                 {t(n.key)}
+                <Badge
+                  n={n.badge === "requests" ? pendingCount : n.badge === "unread" ? unreadCount : 0}
+                />
                 <span
                   className="absolute inset-x-3 -bottom-px h-px origin-center bg-gold transition-transform duration-300"
                   style={{ transform: `scaleX(${active ? 1 : 0})` }}
@@ -183,6 +211,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 >
                   {n.icon}
                 </span>
+                <Badge
+                  floating
+                  n={n.badge === "requests" ? pendingCount : n.badge === "unread" ? unreadCount : 0}
+                />
                 {t(n.key)}
                 <span
                   className="absolute top-0 h-0.5 w-8 rounded-full bg-gold transition-all duration-300"

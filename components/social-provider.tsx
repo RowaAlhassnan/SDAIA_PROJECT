@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { useGame } from "./game-provider";
+import { useLang } from "./language-provider";
 import type { Backend } from "@/lib/backend";
 import { getBackend } from "@/lib/store";
 import { makeId } from "@/lib/journey";
@@ -17,6 +18,7 @@ import {
   PRESENCE_BEAT_MS,
   cleanMessage,
   isSendableMessage,
+  threadUnread,
   threadId as makeThreadId,
 } from "@/lib/social";
 import type {
@@ -29,14 +31,13 @@ import type {
   RoomEvent,
 } from "@/lib/types";
 
-/** Typing flags older than this are ignored — a closed tab never clears its own. */
-const TYPING_TTL_MS = 6000;
-
 interface SocialValue {
+  /** Incoming friend requests waiting on you. */
+  pendingCount: number;
+  /** Conversations with something new in them. */
+  unreadCount: number;
   presence: Record<string, Presence>;
   requests: FriendRequest[];
-  lobby: ChatMessage[];
-  typing: { uid: string; name: string; at: number }[];
   threads: DirectThread[];
   openThread: string | null;
   threadMessages: ChatMessage[];
@@ -47,9 +48,6 @@ interface SocialValue {
   sendRequest: (targetUid: string) => Promise<void>;
   acceptRequest: (r: FriendRequest) => Promise<void>;
   declineRequest: (id: string) => Promise<void>;
-
-  sendLobby: (text: string) => Promise<void>;
-  setTyping: (typing: boolean) => void;
 
   openConversation: (otherUid: string | null) => void;
   sendDirect: (otherUid: string, text: string) => Promise<void>;
@@ -69,13 +67,12 @@ export function useSocial() {
 }
 
 export function SocialProvider({ children }: { children: React.ReactNode }) {
-  const { uid, hero, profile, friends } = useGame();
+  const { uid, hero, profile, friends, notify } = useGame();
+  const { t } = useLang();
   const backendRef = useRef<Backend | null>(null);
 
   const [presence, setPresence] = useState<Record<string, Presence>>({});
   const [requests, setRequests] = useState<FriendRequest[]>([]);
-  const [lobby, setLobby] = useState<ChatMessage[]>([]);
-  const [typing, setTypingList] = useState<{ uid: string; name: string; at: number }[]>([]);
   const [threads, setThreads] = useState<DirectThread[]>([]);
   const [openThread, setOpenThread] = useState<string | null>(null);
   const [threadMessages, setThreadMessages] = useState<ChatMessage[]>([]);
@@ -176,24 +173,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     if (!uid) return;
     let stop: (() => void) | undefined;
     getBackend().then((b) => {
-      stop = b.subscribeLobby(setLobby);
-    });
-    return () => stop?.();
-  }, [uid]);
-
-  useEffect(() => {
-    if (!uid) return;
-    let stop: (() => void) | undefined;
-    getBackend().then((b) => {
-      stop = b.subscribeTyping(setTypingList);
-    });
-    return () => stop?.();
-  }, [uid]);
-
-  useEffect(() => {
-    if (!uid) return;
-    let stop: (() => void) | undefined;
-    getBackend().then((b) => {
       stop = b.subscribeThreads(uid, setThreads);
     });
     return () => stop?.();
@@ -235,6 +214,67 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     backendRef.current?.markThreadRead(openThread, uid, Date.now()).catch(() => {});
   }, [openThread, uid, threadMessages.length]);
 
+  /* ---------------- notifications ---------------- */
+
+  const pendingCount = useMemo(
+    () => (uid ? requests.filter((r) => r.to === uid).length : 0),
+    [requests, uid]
+  );
+
+  const unreadCount = useMemo(
+    () => (uid ? threads.filter((th) => threadUnread(th, uid) > 0).length : 0),
+    [threads, uid]
+  );
+
+  /**
+   * Announces arrivals while the app is open. The first snapshot only seeds
+   * the "seen" set — otherwise every sign-in would replay the whole backlog
+   * as if it had just happened.
+   */
+  const seenRequests = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!uid) return;
+    const incoming = requests.filter((r) => r.to === uid);
+    if (seenRequests.current === null) {
+      seenRequests.current = new Set(incoming.map((r) => r.id));
+      return;
+    }
+    for (const r of incoming) {
+      if (seenRequests.current.has(r.id)) continue;
+      seenRequests.current.add(r.id);
+      notify({
+        kind: "badge",
+        icon: "🤝",
+        title: t("notify.requestTitle", { name: r.fromCard?.name ?? "" }),
+        detail: t("notify.requestBody"),
+      });
+    }
+  }, [requests, uid, notify, t]);
+
+  const seenThreads = useRef<Map<string, number> | null>(null);
+  useEffect(() => {
+    if (!uid) return;
+    if (seenThreads.current === null) {
+      seenThreads.current = new Map(threads.map((th) => [th.id, th.lastMessageAt]));
+      return;
+    }
+    for (const th of threads) {
+      const last = seenThreads.current.get(th.id) ?? 0;
+      if (th.lastMessageAt <= last) continue;
+      seenThreads.current.set(th.id, th.lastMessageAt);
+      // Your own message coming back through the stream is not news, and
+      // neither is one in the conversation you are already reading.
+      if (th.lastFrom === uid || th.id === openThread) continue;
+      const other = th.members.find((m) => m !== uid);
+      notify({
+        kind: "xp",
+        icon: "✉️",
+        title: t("notify.dmTitle", { name: presence[other ?? ""]?.name ?? "" }),
+        detail: th.lastText,
+      });
+    }
+  }, [threads, uid, openThread, presence, notify, t]);
+
   /* ---------------- actions ---------------- */
 
   const searchPeople = useCallback(async (term: string) => {
@@ -274,46 +314,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
         text: cleanMessage(text),
         at: Date.now(),
       };
-    },
-    [uid, hero]
-  );
-
-  const sendLobby = useCallback(
-    async (text: string) => {
-      const m = message(text);
-      if (!m) return;
-      await backendRef.current?.sendLobbyMessage(m).catch(() => {});
-      if (uid) await backendRef.current?.setTyping(uid, "", false).catch(() => {});
-    },
-    [message, uid]
-  );
-
-  const typingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const typingSent = useRef(false);
-
-  /**
-   * Called on every keystroke, but only *writes* when the flag actually
-   * changes. Writing per character meant a network round-trip per letter,
-   * which made the chat box feel frozen while you typed.
-   */
-  const setTyping = useCallback(
-    (isTyping: boolean) => {
-      if (!uid || !hero) return;
-
-      if (isTyping !== typingSent.current) {
-        typingSent.current = isTyping;
-        backendRef.current?.setTyping(uid, hero.name, isTyping).catch(() => {});
-      }
-
-      // The auto-clear timer is refreshed on every keystroke — that costs
-      // nothing — so a flag can never get stuck on after someone walks away.
-      clearTimeout(typingTimer.current);
-      if (isTyping) {
-        typingTimer.current = setTimeout(() => {
-          typingSent.current = false;
-          backendRef.current?.setTyping(uid, hero.name, false).catch(() => {});
-        }, TYPING_TTL_MS - 1000);
-      }
     },
     [uid, hero]
   );
@@ -408,17 +408,12 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     setRoomId(null);
   }, [roomId, uid]);
 
-  const liveTyping = useMemo(
-    () => typing.filter((x) => x.uid !== uid && Date.now() - x.at < TYPING_TTL_MS),
-    [typing, uid]
-  );
-
   const value = useMemo<SocialValue>(
     () => ({
+      pendingCount,
+      unreadCount,
       presence,
       requests,
-      lobby,
-      typing: liveTyping,
       threads,
       openThread,
       threadMessages,
@@ -428,8 +423,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       sendRequest,
       acceptRequest,
       declineRequest,
-      sendLobby,
-      setTyping,
       openConversation,
       sendDirect,
       createRoom,
@@ -438,9 +431,10 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       announce,
     }),
     [
-      presence, requests, lobby, liveTyping, threads, openThread, threadMessages,
+      pendingCount, unreadCount,
+      presence, requests, threads, openThread, threadMessages,
       room, roomFeed, searchPeople, sendRequest, acceptRequest, declineRequest,
-      sendLobby, setTyping, openConversation, sendDirect, createRoom, enterRoom,
+      openConversation, sendDirect, createRoom, enterRoom,
       leaveRoom, announce,
     ]
   );

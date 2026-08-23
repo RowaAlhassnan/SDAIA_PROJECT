@@ -98,12 +98,6 @@ export interface Backend {
   goOffline(uid: string): Promise<void>;
   subscribePresence(uids: string[], cb: (p: Record<string, Presence>) => void): () => void;
 
-  /* --- lobby chat --- */
-  sendLobbyMessage(m: ChatMessage): Promise<void>;
-  subscribeLobby(cb: (m: ChatMessage[]) => void): () => void;
-  setTyping(uid: string, name: string, typing: boolean): Promise<void>;
-  subscribeTyping(cb: (who: { uid: string; name: string; at: number }[]) => void): () => void;
-
   /* --- direct messages --- */
   sendDirect(threadId: string, members: string[], m: ChatMessage): Promise<void>;
   subscribeThreads(uid: string, cb: (t: DirectThread[]) => void): () => void;

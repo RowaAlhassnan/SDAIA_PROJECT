@@ -104,7 +104,7 @@ export default function QuestDetail() {
         )}
         <p className="mt-3 text-sm text-muted">
           {t("quest.facing", {
-            dragon: tl(cat.dragon),
+            blocker: tl(cat.blocker),
             done: quest.deedsDone,
             total: quest.durationDays,
             lessons,

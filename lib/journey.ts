@@ -86,61 +86,61 @@ export const STAGES: StageDef[] = [
   {
     id: "call",
     name: { en: "Commit", ar: "التزِم" },
-    subtitle: { en: "Answer the call", ar: "لبِّ النداء" },
+    subtitle: { en: "Answer the call", ar: "قرار البداية" },
     icon: "🕯️",
     weight: 1,
     color: "#f5c451",
     narration: {
       en: "The first few days. Decide this one is real, say it out loud to someone, and write down why — because on day nine you will not remember.",
-      ar: "الأيام الأولى. قرّر أن هذا الهدف جاد، وقُله بصوت مسموع لأحدهم، واكتب السبب — لأنك في اليوم التاسع لن تتذكّره.",
+      ar: "الأيام الأولى. قرّر أن هذا الهدف جادّ، وأخبِر به شخصًا تعرفه، واكتب سبب أهميته لك — لأنك في اليوم التاسع لن تتذكّره.",
     },
   },
   {
     id: "trials",
     name: { en: "Practice", ar: "تدرّب" },
-    subtitle: { en: "The road of trials", ar: "طريق الابتلاءات" },
+    subtitle: { en: "The road of trials", ar: "التكرار اليومي" },
     icon: "🗺️",
     weight: 3,
     color: "#5fd6a5",
     narration: {
       en: "The longest stretch: the same thing, most days, with nothing dramatic about it. This is where most goals quietly die, so small and boring beats ambitious here.",
-      ar: "أطول مرحلة: الشيء نفسه، أغلب الأيام، بلا أي إثارة. هنا تموت أغلب الأهداف بهدوء، لذا الصغير الممل هنا خير من الطموح.",
+      ar: "أطول مرحلة: تكرار الشيء نفسه في معظم الأيام بلا حماس. هنا تتوقّف أغلب الأهداف، لذلك اجعل مهمّتك اليومية صغيرة وسهلة بدل أن تكون طموحة.",
     },
   },
   {
     id: "mentor",
     name: { en: "Learn", ar: "تعلّم" },
-    subtitle: { en: "Meet your mentor", ar: "التقِ معلّمك" },
+    subtitle: { en: "Meet your mentor", ar: "تعلّم ممّن سبقك" },
     icon: "🔮",
     weight: 2,
     color: "#a06bff",
     narration: {
       en: "Stop guessing. Find someone who has already done this and copy how they did it — the technique, the schedule, the mistake they will tell you to avoid.",
-      ar: "توقّف عن التخمين. ابحث عمّن فعلها قبلك وقلّد طريقته — الأسلوب، والجدول، والخطأ الذي سينصحك بتجنّبه.",
+      ar: "توقّف عن التجربة والخطأ. ابحث عن شخص أنجز ما تريد إنجازه وقلّد طريقته — الأسلوب، والجدول، والأخطاء التي سينصحك بتجنّبها.",
     },
   },
   {
     id: "ordeal",
     name: { en: "Push Through", ar: "اصمد" },
     subtitle: { en: "The hardest part", ar: "الجزء الأصعب" },
-    icon: "🐉",
+    icon: "⛰️",
     weight: 3,
     color: "#ff7a45",
     narration: {
       en: "The hardest part, deliberately. Do the piece you have been putting off, on the day you least feel like it — that is the day that proves the goal is yours.",
-      ar: "الجزء الأصعب، عن قصد. افعل ما ظللت تؤجّله، في اليوم الذي لا ترغب فيه أبدًا — ذلك اليوم هو الذي يثبت أن الهدف هدفك.",
+      ar: "أصعب جزء، وهو مقصود. افعل ما ظللت تؤجّله في اليوم الذي لا ترغب فيه إطلاقًا — هذا اليوم هو الذي يثبت أن الهدف يخصّك فعلًا.",
     },
   },
   {
     id: "return",
     name: { en: "Finish", ar: "أتمِم" },
-    subtitle: { en: "Return with what you gained", ar: "عُد بما كسبت" },
+    subtitle: { en: "Return with what you gained", ar: "أنهِ واحصد النتيجة" },
     icon: "👑",
     weight: 1,
     color: "#ffd76e",
     narration: {
       en: "The last days. Show it works without the countdown — teach one person, share what you made, and decide what this becomes once the journey ends.",
-      ar: "الأيام الأخيرة. أثبت أنه يعمل بلا عدّاد — علّم شخصًا واحدًا، وشارك ما صنعت، وقرّر ماذا يصير هذا بعد انتهاء الرحلة.",
+      ar: "الأيام الأخيرة. أثبت أن ما تعلّمته يستمر بلا عدّاد — علّمه لشخص واحد، واعرض ما أنجزته، وقرّر ما الذي ستفعله بعد انتهاء الرحلة.",
     },
   },
 ];
@@ -199,37 +199,37 @@ export function questProgress(quest: Quest) {
 
 export const CATEGORIES: Record<
   QuestCategory,
-  { name: Localized; icon: string; dragon: Localized }
+  { name: Localized; icon: string; blocker: Localized }
 > = {
   fitness: {
     name: { en: "Body", ar: "الجسد" },
     icon: "💪",
-    dragon: { en: "the Dragon of Comfort", ar: "تنين الراحة" },
+    blocker: { en: "comfort", ar: "الراحة" },
   },
   learning: {
     name: { en: "Skill", ar: "المهارة" },
     icon: "🧠",
-    dragon: { en: "the Dragon of Confusion", ar: "تنين الحيرة" },
+    blocker: { en: "not knowing how", ar: "عدم معرفة من أين تبدأ" },
   },
   reading: {
     name: { en: "Knowledge", ar: "المعرفة" },
     icon: "📚",
-    dragon: { en: "the Dragon of Distraction", ar: "تنين التشتّت" },
+    blocker: { en: "distraction", ar: "التشتّت" },
   },
   mind: {
     name: { en: "Mind", ar: "النفس" },
     icon: "🧘",
-    dragon: { en: "the Dragon of Noise", ar: "تنين الضجيج" },
+    blocker: { en: "a noisy head", ar: "كثرة التفكير" },
   },
   craft: {
     name: { en: "Craft", ar: "الصنعة" },
     icon: "🛠️",
-    dragon: { en: "the Dragon of the Blank Page", ar: "تنين الصفحة البيضاء" },
+    blocker: { en: "the blank page", ar: "الصفحة البيضاء" },
   },
   custom: {
     name: { en: "Own Path", ar: "دربك الخاص" },
     icon: "✨",
-    dragon: { en: "your own dragon", ar: "تنينك أنت" },
+    blocker: { en: "whatever you keep avoiding", ar: "الشيء الذي تؤجّله دائمًا" },
   },
 };
 
@@ -713,8 +713,8 @@ export const BADGES: BadgeDef[] = [
   },
   {
     id: "dragonslayer",
-    name: { en: "Dragonslayer", ar: "قاتل التنين" },
-    icon: "🐉",
+    name: { en: "Wall Breaker", ar: "كاسر الجدار" },
+    icon: "⛰️",
     desc: {
       en: "Finish the Push Through stage on any journey.",
       ar: "أنهِ مرحلة الصمود في أي رحلة.",

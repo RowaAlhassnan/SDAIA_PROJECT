@@ -251,7 +251,7 @@ export default function FriendsPage() {
                         </p>
                       )}
                       <p className="truncate text-[11px] text-muted">
-                        {t("shell.level", { n: prog.level, title: tl(prog.title) })}
+                        {t("dash.statLevel", { n: prog.level })}
                       </p>
                       <PresenceDot
                         presence={pres}

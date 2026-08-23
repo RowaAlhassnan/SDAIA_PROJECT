@@ -161,10 +161,7 @@ function AuthInner() {
         <LanguageToggle />
       </div>
 
-      <h1 className="display mt-10 text-center text-2xl font-black sm:text-3xl">
-        {t("auth.title")}
-      </h1>
-      <p className="mt-2 text-center text-sm text-muted">
+      <p className="mt-10 text-center text-sm text-muted">
         {mode === "in" ? t("auth.subtitleIn") : t("auth.subtitleUp")}
       </p>
 
@@ -323,7 +320,6 @@ function AuthInner() {
           </button>
         )}
 
-        <p className="text-center text-[11px] text-muted/70">{t("auth.needAccount")}</p>
       </Panel>
 
       <p className="mt-5 text-center text-xs text-muted">

@@ -15,7 +15,7 @@ import { HERO_ACCENT, levelProgress } from "@/lib/journey";
  */
 export function AccountMenu({ compact = false }: { compact?: boolean }) {
   const { account, hero, signOut, backendKind } = useGame();
-  const { t, tl } = useLang();
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -79,10 +79,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
                 compact ? "h-0 opacity-0" : "h-4 opacity-100"
               }`}
             >
-              {t("shell.level", {
-                n: levelProgress(hero.xp).level,
-                title: tl(levelProgress(hero.xp).title),
-              })}
+              {t("dash.statLevel", { n: levelProgress(hero.xp).level })}
             </span>
           )}
         </span>

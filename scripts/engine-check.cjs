@@ -575,7 +575,7 @@ ok(identical.length === 0, `no interface string was left in English (${identical
 const pairs = [
   ...J.TITLES.map((v, i) => [`TITLES[${i}]`, v]),
   ...J.STAGES.flatMap((s) => [[`${s.id}.name`, s.name], [`${s.id}.subtitle`, s.subtitle], [`${s.id}.narration`, s.narration]]),
-  ...Object.entries(J.CATEGORIES).flatMap(([k, c]) => [[`${k}.name`, c.name], [`${k}.dragon`, c.dragon]]),
+  ...Object.entries(J.CATEGORIES).flatMap(([k, c]) => [[`${k}.name`, c.name], [`${k}.blocker`, c.blocker]]),
   ...J.BADGES.flatMap((b) => [[`${b.id}.name`, b.name], [`${b.id}.desc`, b.desc]]),
 ];
 let badPairs = 0;

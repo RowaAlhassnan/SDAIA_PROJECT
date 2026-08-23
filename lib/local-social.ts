@@ -59,8 +59,6 @@ const K = {
   friends: (uid: string) => `lq:${uid}:friends`,
   requests: "lq:requests",
   presence: "lq:presence",
-  lobby: "lq:lobby",
-  typing: "lq:typing",
   threads: "lq:threads",
   messages: (id: string) => `lq:thread:${id}`,
   room: (id: string) => `lq:room:${id}`,
@@ -140,27 +138,6 @@ export const localSocial = {
       const all = read<Record<string, Presence>>(K.presence, {});
       cb(Object.fromEntries(uids.filter((u) => all[u]).map((u) => [u, all[u]])));
     });
-  },
-
-  async sendLobbyMessage(m: ChatMessage) {
-    write(K.lobby, [...read<ChatMessage[]>(K.lobby, []), m].slice(-80));
-  },
-
-  subscribeLobby(cb: (m: ChatMessage[]) => void) {
-    return watch(K.lobby, () => cb(read<ChatMessage[]>(K.lobby, [])));
-  },
-
-  async setTyping(uid: string, name: string, typing: boolean) {
-    const all = read<Record<string, { uid: string; name: string; at: number }>>(K.typing, {});
-    if (typing) all[uid] = { uid, name, at: Date.now() };
-    else delete all[uid];
-    write(K.typing, all);
-  },
-
-  subscribeTyping(cb: (w: { uid: string; name: string; at: number }[]) => void) {
-    return watch(K.typing, () =>
-      cb(Object.values(read<Record<string, { uid: string; name: string; at: number }>>(K.typing, {})))
-    );
   },
 
   async sendDirect(threadId: string, members: string[], m: ChatMessage) {

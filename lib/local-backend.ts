@@ -60,10 +60,6 @@ export class LocalBackend implements Backend {
   heartbeat = localSocial.heartbeat;
   goOffline = localSocial.goOffline;
   subscribePresence = localSocial.subscribePresence;
-  sendLobbyMessage = localSocial.sendLobbyMessage;
-  subscribeLobby = localSocial.subscribeLobby;
-  setTyping = localSocial.setTyping;
-  subscribeTyping = localSocial.subscribeTyping;
   sendDirect = localSocial.sendDirect;
   subscribeThreads = localSocial.subscribeThreads;
   subscribeDirect = localSocial.subscribeDirect;
@@ -174,7 +170,8 @@ export class LocalBackend implements Backend {
 
   async claimUsername(username: string, uid: string, previous: string | null) {
     const owners = read<Record<string, string>>("lq:usernames", {});
-    if (owners[username]) return false;
+    // Re-claiming a name you already hold is a win, not a collision.
+    if (owners[username] && owners[username] !== uid) return false;
     owners[username] = uid;
     if (previous && previous !== username) delete owners[previous];
     write("lq:usernames", owners);

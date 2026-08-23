@@ -142,7 +142,6 @@ export default function ProfilePage() {
                 className={inputClass}
                 value={tagline}
                 maxLength={MAX_TAGLINE}
-                placeholder={t("profile.taglinePlaceholder")}
                 onChange={(e) => setTagline(e.target.value)}
               />
             </Field>
@@ -171,13 +170,10 @@ export default function ProfilePage() {
             <div className="min-w-0 flex-1">
               <h1 className="display text-2xl font-black">{hero.name}</h1>
               <p className="latin font-mono text-sm text-arcane" dir="ltr">
-                {hero.username ? formatHandle(hero.username) : t("user.none")}
+                {hero.username && formatHandle(hero.username)}
               </p>
-              <p className="gold-text display text-sm font-bold">{tl(prog.title)}</p>
-              {hero.tagline ? (
+              {hero.tagline && (
                 <p className="mt-2 text-sm text-parchment italic">“{hero.tagline}”</p>
-              ) : (
-                <p className="mt-2 text-sm text-muted">{t("profile.taglinePlaceholder")}</p>
               )}
               <p className="mt-2 text-xs text-muted">
                 {t("profile.joined", {
@@ -191,8 +187,7 @@ export default function ProfilePage() {
         )}
       </Panel>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat icon="🌟" value={`Lv. ${prog.level}`} label={t("shell.xpUnit")} />
+      <div className="grid grid-cols-3 gap-3">
         <Stat icon="🔥" value={hero.bestStreak} label={t("hall.statBest")} color="var(--color-ember)" />
         <Stat icon="⚔️" value={deeds.length} label={t("dash.statDeeds")} color="var(--color-arcane)" />
         <Stat icon="🏆" value={`${hero.badges.length}/${BADGES.length}`} label={t("hall.statBadges")} />

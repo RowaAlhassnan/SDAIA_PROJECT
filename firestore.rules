@@ -192,25 +192,6 @@ service cloud.firestore {
         && request.resource.data.lastSeen is number;
     }
 
-    match /typing/{uid} {
-      allow read: if signedIn();
-      allow write: if isOwner(uid);
-    }
-
-    // ---------------------------------------------------------------
-    // Lobby chat. Anyone signed in may speak, in their own name only, and
-    // nobody may rewrite what was said.
-    // ---------------------------------------------------------------
-    match /lobby/{messageId} {
-      allow read: if signedIn();
-      allow create: if isOwner(request.resource.data.from)
-        && request.resource.data.text is string
-        && request.resource.data.text.size() > 0
-        && request.resource.data.text.size() <= 500
-        && request.resource.data.at is number;
-      allow update, delete: if false;
-    }
-
     // ---------------------------------------------------------------
     // Direct messages. Readable only by the two members.
     // ---------------------------------------------------------------

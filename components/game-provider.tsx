@@ -23,7 +23,6 @@ import {
   makeCode,
   makeId,
   questProgress,
-  titleFor,
   today,
   wisdomReward,
 } from "@/lib/journey";
@@ -72,6 +71,8 @@ interface GameContextValue {
   friends: Friendship[];
   events: GameEvent[];
   dismissEvent: (id: string) => void;
+  /** Raise a toast from elsewhere in the app. */
+  notify: (event: Omit<GameEvent, "id">) => void;
   createHero: (name: string, avatar: string, username?: string) => Promise<void>;
   claimUsername: (username: string) => Promise<boolean>;
   /**
@@ -361,7 +362,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           kind: "level",
           icon: "🌟",
           title: t("toast.levelTitle", { n: afterLevel }),
-          detail: t("toast.levelBody", { title: tl(titleFor(afterLevel)) }),
+          detail: t("toast.levelBody"),
           celebrate: true,
         });
       }
@@ -413,11 +414,30 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
    * sigil is picked for you and changed later in the profile.
    */
   const forging = useRef(false);
+  /**
+   * Raised while a session is still settling: the uid is known but the hero it
+   * owns has not been loaded (or, at sign-up, its handle not yet claimed). The
+   * forge must not run in that window or it will stamp a brand-new hero over
+   * one that already exists. Counted, because sign-up's window nests this one.
+   */
+  const settling = useRef(0);
+  const [identityPending, setIdentityPending] = useState(false);
+  const beginSettling = useCallback(() => {
+    settling.current += 1;
+    setIdentityPending(true);
+  }, []);
+  const endSettling = useCallback(() => {
+    settling.current = Math.max(0, settling.current - 1);
+    if (settling.current === 0) setIdentityPending(false);
+  }, []);
   const graceStarted = useRef(false);
   const [graceExpired, setGraceExpired] = useState(false);
 
   useEffect(() => {
-    if (!ready || !uid || hero || !account || forging.current) return;
+    // Firebase fires the account listener the instant the account exists —
+    // before sign-up has claimed the handle. Forging now would stamp a hero
+    // with username: null and send them straight to the username gate.
+    if (!ready || !uid || hero || !account || forging.current || identityPending) return;
 
     const forge = (name: string) => {
       forging.current = true;
@@ -442,7 +462,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       graceStarted.current = true;
       setTimeout(() => setGraceExpired(true), 3000);
     }
-  }, [ready, uid, hero, account, pendingIdentity, graceExpired]);
+  }, [ready, uid, hero, account, pendingIdentity, graceExpired, identityPending]);
 
   /**
    * Repairs a hero forged before its name arrived. Only ever replaces the
@@ -564,13 +584,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         kind: "level",
         icon: "🕯️",
         title: t("toast.startTitle"),
-        detail: t("toast.startBody", {
-          name: newHero.name,
-          title: tl(titleFor(1)),
-        }),
+        detail: t("toast.startBody", { name: newHero.name }),
       });
     },
-    [uid, push, t, tl, pendingIdentity]
+    [uid, push, t, pendingIdentity]
   );
 
   createHeroRef.current = createHero;
@@ -803,17 +820,27 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   /** Loads the chronicle a freshly-authenticated uid owns. Linking keeps the
    *  same uid, so an in-memory hero simply stays put. */
-  const adoptSession = useCallback(async (id: string) => {
-    const backend = backendRef.current;
-    if (!backend) return;
-    setUid(id);
-    const bundle = await backend.load(id);
-    if (bundle.hero) {
-      setHero(bundle.hero);
-      setQuests(bundle.quests);
-      setDeeds(bundle.deeds);
-    }
-  }, []);
+  const adoptSession = useCallback(
+    async (id: string) => {
+      const backend = backendRef.current;
+      if (!backend) return;
+      // setUid lands immediately; the hero only arrives once load resolves.
+      // Without this the forge sees uid-without-hero and creates a second one.
+      beginSettling();
+      try {
+        setUid(id);
+        const bundle = await backend.load(id);
+        if (bundle.hero) {
+          setHero(bundle.hero);
+          setQuests(bundle.quests);
+          setDeeds(bundle.deeds);
+        }
+      } finally {
+        endSettling();
+      }
+    },
+    [beginSettling, endSettling]
+  );
 
   /** Turns any auth failure into one translated, non-leaking message. */
   const handleAuthError = useCallback(
@@ -835,10 +862,14 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       // Set before the network call: the auth listener fires as soon as the
       // account is created, and it must find the name already here.
       setPendingIdentity({ name, username: null });
+      beginSettling();
       try {
         const id = await backend.signUpWithEmail(email, password, name);
         // The name can only be claimed now — the rules require an owner, and
         // there was no signed-in user a moment ago.
+        // A failed claim cannot cancel the sign-up — the auth account already
+        // exists, and refusing here would strand a signed-in person on this
+        // page. The username gate picks it up instead: no handle, no app.
         let claimed: string | null = null;
         if (username) {
           const wanted = normalizeUsername(username);
@@ -851,9 +882,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       } catch (err) {
         handleAuthError(err);
         return false;
+      } finally {
+        endSettling();
       }
     },
-    [adoptSession, handleAuthError, t]
+    [adoptSession, handleAuthError, beginSettling, endSettling, t]
   );
 
   const signInWithEmail = useCallback(
@@ -923,6 +956,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       friends,
       events,
       dismissEvent,
+      notify: push,
       createHero,
       addQuest,
       logTriumph,
@@ -960,6 +994,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       friends,
       events,
       dismissEvent,
+      push,
       createHero,
       addQuest,
       logTriumph,
